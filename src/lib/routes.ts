@@ -6,6 +6,18 @@ import { riskRecords, riskStats } from './risk';
 export const LAUNCH = '2026-12-07'; // 首发内容真实修改日期；修改静态页面时同步更新对应条目
 const dataDate = meta.lastDataUpdate ?? LAUNCH;
 
+// 页面内容的真实修改日期（与资料日期取较晚者）。只在页面内容确实改动时更新；定时排行榜的 6 小时轮换不计入。
+// 2026-12-08：价格核实、预算中心、编辑名单表、品牌卡、套餐对比、推广入口与披露更新。
+const PAGE_UPDATES: [RegExp, string][] = [
+  [/^\/$/, '2026-12-08'],
+  [/^\/rankings\/([a-z]+\/)?$/, '2026-12-08'],
+  [/^\/2026\/$/, '2026-12-08'],
+  [/^\/brands\/([a-z0-9-]+\/)?$/, '2026-12-08'],
+  [/^\/compare\/$/, '2026-12-08'],
+  [/^\/(disclosure|privacy|methodology)\/$/, '2026-12-08'],
+];
+const pageUpdated = (path: string) => PAGE_UPDATES.find(([re]) => re.test(path))?.[1];
+
 export const RANK_TOPICS = {
   value: { title: '性价比机场排行榜', h1: '性价比机场排行榜：按每 GB 月度成本排序', list: rankings.value },
   stability: { title: '稳定机场排行榜', h1: '稳定机场排行榜：按长期可用性记录排序', list: rankings.stability },
@@ -58,5 +70,5 @@ export async function allRoutes(): Promise<Entry[]> {
   for (const g of await getCollection('guides', (e) => !e.data.draft)) out.push({ path: `/guides/${g.id}/`, lastmod: iso(g.data.updatedAt), indexable: true, priority: 0.7 });
   for (const r of await getCollection('research', (e) => !e.data.draft)) out.push({ path: `/research/${r.id}/`, lastmod: iso(r.data.updatedAt), indexable: true, priority: 0.7 });
   for (const r of await getCollection('risk', (e) => !e.data.draft)) out.push({ path: `/risk-watch/${r.id}/`, lastmod: iso(r.data.updatedAt), indexable: true, priority: 0.6 });
-  return out;
+  return out.map((e) => { const d = pageUpdated(e.path); return d && d > e.lastmod ? { ...e, lastmod: d } : e; });
 }
