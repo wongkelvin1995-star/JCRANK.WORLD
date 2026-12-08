@@ -1,0 +1,102 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import BrandMark from '../../components/BrandMark.astro';
+import Icon from '../../components/Icon.astro';
+import { SITE } from '../../config/site';
+import { RANK_TOPICS, topicIndexable, type RankTopic } from '../../lib/routes';
+import { bySlug, rankOf, yuan, gb, perGB, cheapestCycle, minYearlyEquivalent, dateZh, meta, DIMENSIONS, airports, outLink } from '../../lib/data';
+
+export function getStaticPaths() {
+  return (Object.keys(RANK_TOPICS) as RankTopic[]).map((topic) => ({ params: { topic } }));
+}
+const topic = Astro.params.topic as RankTopic;
+const T = RANK_TOPICS[topic];
+const list = T.list as { rank: number; slug: string; value: number; packages?: string[] }[];
+
+const COPY: Record<RankTopic, { desc: string; lead: string; rule: string; col: string; fmt: (v: number) => string; note: string }> = {
+  value: {
+    desc: '性价比机场排行榜按常规套餐每GB月度成本中位数排序，列出各品牌入门月付、年付折算月价与最高月流量，帮助预算敏感的用户比较单位流量价格。',
+    lead: '性价比排行只回答一个问题：同样的钱能买到多少流量。排序指标为周期套餐与年付小包的每 GB 月度成本中位数，不代表速度或稳定性。',
+    rule: '每 GB 月度成本 = 月度等效价格 ÷ 每月流量。优先使用实际月付价格，没有月付时以长周期价格折算；不限时流量包、独享方案与限时活动套餐不参与计算。',
+    col: '每 GB 月度成本', fmt: (v) => perGB(v)!, note: '成本基于品牌公开标价与标称流量，未计入优惠码与倍率差异。',
+  },
+  price: {
+    desc: '机场价格排行榜按周期套餐最低实际月付价格排序，同时列出年付折算月价、入门流量与每GB成本，区分实际月付金额与长周期折算价格。',
+    lead: '价格排行按「最低实际月付」排序，即读者按月购买时需要支付的最低金额；年付折算月价单独列出，二者不混用。',
+    rule: '最低实际月付取周期套餐中月付价格最低者；年付折算月价 = 年付总金额 ÷ 12。限时活动套餐不作为常规价格参与排序。',
+    col: '最低实际月付', fmt: (v) => `${yuan(v)}/月`, note: '价格以品牌资料为准，实际支付金额以结算页为准。',
+  },
+  traffic: {
+    desc: '大流量机场排行按周期套餐最高每月流量排序，列出对应价格与每GB成本，适合影音、下载与多设备用户比较月度流量上限。',
+    lead: '大流量排行按周期套餐中最高的每月流量排序，适合流量需求较高的读者快速了解各品牌的流量上限。',
+    rule: '只统计按月重置的周期套餐；不限时流量包与独享定制方案不计入。1 TB 按品牌资料惯例折算为 1000 GB。',
+    col: '最高月流量', fmt: (v) => `${gb(v)}/月`, note: '流量为品牌标称值，是否存在倍率与限速以品牌说明为准。',
+  },
+  premium: {
+    desc: '高端机场推荐研究整理提供独享带宽、独立公网IP或定制线路的机场方案，按方案月价排序并列出流量、交付说明与限制。',
+    lead: '高端研究关注提供独享带宽、独立公网 IP 或定制线路的品牌方案，适合跨境电商、直播等对出口 IP 与带宽有专门要求的用户。',
+    rule: '收录资料中明确列出「独享 / 定制线路」且标注月价的方案，按最低方案月价升序排列；方案细节通常以客服报价为准。',
+    col: '独享方案月价', fmt: (v) => `${yuan(v)}/月`, note: '独享方案的带宽、IP 属性与交付时间均为品牌说明，购买前应与客服书面确认。',
+  },
+  stability: {
+    desc: '稳定机场排行榜按至少14天连续可用性观测记录排序，展示可用率、晚高峰表现与样本数量；样本不足的品牌不进入排名。',
+    lead: '稳定性排行只依据长期可用性观测记录。单次测速与单张延迟截图不能代表稳定性，因此在样本达标前本榜单不发布排名。',
+    rule: `稳定性维度：${DIMENSIONS.find((d: any) => d.key === 'stability').rule}`,
+    col: '稳定性得分', fmt: (v) => String(v), note: '样本积累期间，可参考测速档案中的节点延迟观察，但请注意不同时段数据不可直接比较。',
+  },
+};
+const c = COPY[topic];
+const indexable = topicIndexable(topic);
+const jsonld = list.length ? [{
+  '@type': 'ItemList', name: T.title, numberOfItems: list.length,
+  itemListElement: list.map((r) => ({ '@type': 'ListItem', position: r.rank, name: bySlug(r.slug)?.nameZh, url: `${SITE.url}/brands/${r.slug}/` })),
+}] : [];
+const related = (Object.keys(RANK_TOPICS) as RankTopic[]).filter((t) => t !== topic);
+---
+<Base title={`${T.title} | 机场排行`} description={c.desc} path={`/rankings/${topic}/`} noindex={!indexable} crumbs={[{ name: '机场排行榜', href: '/rankings/' }, { name: T.title }]} jsonld={jsonld}>
+  <PageHead eyebrow="Specialized Ranking" title={T.h1} lead={c.lead} meta={[{ icon: 'database', text: `入榜品牌 ${list.length} / ${airports.length}` }, { icon: 'calendar', text: `资料更新 ${dateZh(meta.lastDataUpdate)}` }]} />
+  <section class="section" style="padding-top:28px">
+    <div class="wrap stack">
+      <div class="notice"><Icon name="scale" /><p><strong>排序规则：</strong>{c.rule}</p></div>
+      {list.length ? (
+        <div class="table-wrap">
+          <table class="data">
+            <caption class="sr-only">{T.title}</caption>
+            <thead><tr><th>排名</th><th>机场品牌</th><th class="r">{c.col}</th>{topic === 'premium' ? <th>方案</th> : <><th class="r">最低实际月付</th><th class="r">年付折算月价</th><th class="r">最高月流量</th></>}<th>线路类型</th><th class="r">操作</th></tr></thead>
+            <tbody>
+              {list.map((r) => {
+                const a = bySlug(r.slug)!; const rk = rankOf(r.slug); const cc = cheapestCycle(a); const y = minYearlyEquivalent(a);
+                return (
+                  <tr>
+                    <td><span class:list={['rank', r.rank <= 3 && `rank--${r.rank}`]}>{r.rank}</span></td>
+                    <td><a class="brand" href={`/brands/${a.slug}/`}><BrandMark name={a.nameZh} logo={a.logo} />{a.nameZh}</a></td>
+                    <td class="r strong">{c.fmt(r.value)}</td>
+                    {topic === 'premium'
+                      ? <td class="small">{a.packages.filter((p) => p.category === 'dedicated').map((p) => `${p.name}：${gb(p.trafficGB)}/月，${yuan(p.priceMonthly)}/月${p.note ? `（${p.note}）` : ''}`).join('；')}</td>
+                      : <><td class="r">{cc ? `${yuan(cc.priceMonthly)}（${gb(cc.trafficGB)}）` : '暂无'}</td><td class="r">{y != null ? yuan(y) : '暂无'}</td><td class="r">{gb(rk?.maxTrafficGB) ?? '暂无'}</td></>}
+                    <td><span class="tags">{a.lineTypes.map((l) => <span class="tag">{l}</span>)}</span></td>
+                    <td class="r"><div class="row-actions"><a class="btn btn--ghost btn--xs" href={`/brands/${a.slug}/`}>查看研究</a>{outLink(a) && <a class="btn btn--xs" {...outLink(a)}>访问官网</a>}</div></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div class="card card--flat" style="text-align:center;padding:40px 20px">
+          <Icon name="clock" size={28} class="inline" />
+          <h2 style="font-size:20px;margin-top:10px">样本积累中，暂不发布排名</h2>
+          <p class="muted" style="max-width:640px;margin:0 auto">目前没有品牌满足本榜单的最低样本标准。系统不会用编辑顺序、品牌宣传或估算值代替真实记录。样本达标后，本页将自动生成排名并开放索引。</p>
+        </div>
+      )}
+      <p class="small muted">{c.note} 资料核实状态：待核实。全部品牌入口均为推广链接，详见<a href="/disclosure/">商业关系披露</a>。</p>
+    </div>
+  </section>
+  <section class="section section--alt">
+    <div class="wrap">
+      <h2 style="font-size:22px">其他排行榜</h2>
+      <div class="row">{related.map((t) => <a class="btn btn--ghost btn--sm" href={`/rankings/${t}/`}>{RANK_TOPICS[t].title}</a>)}<a class="btn btn--ghost btn--sm" href="/rankings/">综合机场排行榜</a><a class="btn btn--ghost btn--sm" href="/methodology/">排名评估方法</a></div>
+    </div>
+  </section>
+</Base>

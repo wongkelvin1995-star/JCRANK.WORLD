@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import BrandMark from '../../components/BrandMark.astro';
+import { SITE } from '../../config/site';
+import Icon from '../../components/Icon.astro';
+import { editorialOrder, rankOf, yuan, gb, perGB, entryPlan, outLink, brandIntro, VERIFY, dateZh, meta, COMMERCIAL_LABEL } from '../../lib/data';
+import { INDEXABLE } from '../../lib/routes';
+const list = editorialOrder();
+const jsonld = [{ '@type': 'ItemList', name: '机场品牌资料库', numberOfItems: list.length, itemListElement: list.map((a, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE.url}/brands/${a.slug}/`, name: a.nameZh })) }];
+---
+<Base title="机场品牌资料库：20家机场品牌介绍、套餐价格与节点线路汇总 | 机场排行" description={`机场品牌资料库汇总${list.length}个机场品牌的定位、套餐价格、节点地区、线路协议、客户端、退款政策与测试记录，每个品牌提供独立研究档案并标注资料来源与核实状态。`} path="/brands/" noindex={!INDEXABLE.brands} crumbs={[{ name: '品牌资料库' }]} jsonld={jsonld}>
+  <PageHead eyebrow="Airport Brand Database" title="机场品牌资料库" lead="每个品牌的研究档案都基于项目负责人提供的品牌资料逐项整理，原始资料文件保留存档。资料中的宣传性描述单独标注为「品牌方资料」，不作为已核实的实际表现。" meta={[{ icon: 'database', text: `收录 ${list.length} 个品牌` }, { icon: 'calendar', text: `资料更新 ${dateZh(meta.lastDataUpdate)}` }]} />
+  <section class="section" style="padding-top:28px">
+    <div class="wrap">
+      <p class="small muted brand-legend"><span class="tag tag--ok"><Icon name="badge-check" size={12} />价格已核实</span> 价格资料已由{VERIFY.prices.by}核实（{dateZh(VERIFY.prices.confirmedAt)}）；节点、线路、倍率、客户端与政策等其他字段仍为品牌资料，标注为「待核实」。「访问官网」为推广链接。</p>
+      <div class="brand-grid">
+        {list.map((a) => {
+          const ep = entryPlan(a); const r = rankOf(a.slug); const link = outLink(a);
+          const intro = brandIntro(a.slug) ?? a.positioning ?? '品牌介绍暂无资料';
+          const ref = r?.score.reference;
+          return (
+            <article class="card brand-card">
+              <header class="brand-card__head">
+                <BrandMark name={a.nameZh} logo={a.logo} />
+                <div class="brand-card__title"><h2><a href={`/brands/${a.slug}/`}>{a.nameZh}</a></h2>{a.nameEn && <span class="small muted">{a.nameEn}</span>}</div>
+                <span class="tag tag--ok brand-card__ok" title={VERIFY.prices.note}><Icon name="badge-check" size={12} />价格已核实</span>
+              </header>
+              <p class="brand-card__intro">{intro}</p>
+              <dl class="brand-card__kv">
+                <dt>最低月付</dt><dd>{ep ? <><b>{yuan(ep.price)}</b> · {ep.trafficGB != null ? `${gb(ep.trafficGB)}/月` : '流量见详情'}<span class="cell-sub">{ep.pkg.name} · {perGB(ep.perGB) ?? '—'}</span></> : '暂无资料'}</dd>
+                <dt>年付</dt><dd>{ep?.yearly != null ? <>{yuan(ep.yearly)}/年<span class="cell-sub">折合 {yuan(ep.yearlyMonthly)}/月（同一入门套餐）</span></> : <span class="muted">入门套餐无年付</span>}</dd>
+                <dt>节点 / 地区</dt><dd>{a.nodeCountText ?? a.nodeCount ?? '—'} 个节点 · {a.regions.length} 个地区<span class="cell-sub">{a.regions.slice(0, 5).join('、')}{a.regions.length > 5 && ' 等'}</span></dd>
+                <dt>线路</dt><dd>{a.lineTypes.join('、') || '暂无资料'}</dd>
+                <dt>倍率</dt><dd>{a.multiplier ?? <span class="muted">暂无资料</span>}</dd>
+                <dt>客户端</dt><dd>{a.clients.length ? a.clients.slice(0, 4).join('、') + (a.clients.length > 4 ? ' 等' : '') : '暂无资料'}</dd>
+                <dt>综合评分</dt><dd>{r?.score.score != null ? r.score.score : <span class="muted">{r?.score.status ?? '待评估'}</span>}{ref && <span class="cell-sub">资料参考分 {ref.score}（{ref.version}，非综合评分）</span>}</dd>
+              </dl>
+              <div class="tags brand-card__tags">
+                <span class="tag tag--warn">节点 · 线路 · 客户端待核实</span>
+                <span class="tag tag--gold">{COMMERCIAL_LABEL[a.commercialRelation]}</span>
+              </div>
+              <div class="brand-card__act">
+                <a class="btn btn--ghost btn--sm" href={`/brands/${a.slug}/`}>查看品牌详情</a>
+                {link ? <a class="btn btn--sm" {...link}>访问官网<Icon name="arrow-up-right" size={13} /></a> : <span class="small muted">官网链接缺失</span>}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,40 @@
+{
+  "name": "jichangrank-world",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "机场排行 Airport Rank — Airport Ranking Authority WORLD INFINITY ULTIMATE V1.0",
+  "scripts": {
+    "import:md": "node scripts/import/import-md.mjs",
+    "validate": "node scripts/validation/validate-data.mjs",
+    "test:engine": "node scripts/validation/engine-selftest.mjs",
+    "test:schedule": "node scripts/validation/schedule-selftest.mjs",
+    "snapshot": "node scripts/import/snapshot.mjs",
+    "prebuild": "node scripts/import/import-md.mjs && node scripts/validation/validate-data.mjs && node scripts/validation/schedule-selftest.mjs && node scripts/validation/article-audit.mjs && node scripts/validation/risk-audit.mjs && node scripts/bing-siteauth.mjs",
+    "build": "astro build",
+    "postbuild": "node scripts/validation/seo-audit.mjs && node scripts/validation/plan-audit.mjs",
+    "audit:plans": "node scripts/validation/plan-audit.mjs --report",
+    "dev": "node scripts/import/import-md.mjs && astro dev",
+    "preview": "astro preview",
+    "audit:seo": "node scripts/validation/seo-audit.mjs",
+    "audit:articles": "node scripts/validation/article-audit.mjs --report",
+    "audit:risk": "node scripts/validation/risk-audit.mjs --report",
+    "indexnow": "node scripts/indexnow.mjs",
+    "indexnow:dry": "node scripts/indexnow.mjs --dry-run",
+    "keywords": "node scripts/seo/build-keyword-map.mjs",
+    "images:latency": "node scripts/import/compress-latency-images.mjs"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
+  },
+  "dependencies": {
+    "astro": "^7.4.14",
+    "gray-matter": "^4.0.3",
+    "lucide-static": "^1.88.0",
+    "marked": "^18.4.0",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,308 @@
+{
+  "version": 1,
+  "note": "机场风险观察 · 历史风险事件档案。全部记录为公开资料研究记录，不是本站实测；本站未独立核实任何一起事件的退款或迁移结果。来源检索与交叉核对日期：2026-12-07。修改记录时请在 statusHistory 追加条目，不要删除历史。",
+  "records": [
+    {
+      "id": "RW-2026-001",
+      "brandName": "元素机场",
+      "aliases": ["Element", "Element 元素"],
+      "historicalDomain": [],
+      "identityNote": "公告中提到的承接平台 CloudRoaming 与元素机场名称不同，两者是否为同一运营方无法确认；CloudRoaming 仍在运营不代表元素机场恢复服务。网上流传的“元素机场新地址”“大陆专用地址”均无法通过公告核实。",
+      "eventDate": "2026-07-08",
+      "eventDatePrecision": "day",
+      "eventDateText": "2026年7月8日（北京时间上午发布停运公告）",
+      "eventType": "A",
+      "eventSummary": "据第三方停运档案记录，运营方于2026年7月8日在官方 Telegram 频道发布停止运营公告，理由为“战略调整”，并称剩余服务转由承接平台 CloudRoaming 提供；官网随后改为停运公告，写明周期套餐与余额转移、按量套餐按使用比例折算为账户余额。公告未提及现金退款，此后官方频道没有发布“转移完成”的后续通知。",
+      "evidenceType": ["运营方停运公告（经第三方档案转述）", "第三方停运档案"],
+      "evidenceSources": [
+        { "title": "元素机场 Element 停运始末（机场K 跑路机场档案）", "url": "https://jichangk.blog/closures/yuansu/", "publisher": "机场K（第三方）", "kind": "第三方停运档案", "retrievedAt": "2026-12-07", "note": "档案自述状态核查日为 2026-10-28；引用了运营方频道与官网公告" }
+      ],
+      "verificationStatus": "single_source",
+      "refundStatus": "公告称套餐与余额转移至承接平台，未提及现金退款；迁移是否兑现待核实。",
+      "operatorResponse": "运营方发布了停运公告并留有联系邮箱（据第三方档案）。本站未收到运营方回应。",
+      "lastReviewedAt": "2026-12-07",
+      "resolutionStatus": "据第三方档案 2026-10-28 核查，官网仍只显示停运公告，未见恢复；本站未独立复核。",
+      "statusHistory": [
+        { "date": "2026-12-07", "status": "A", "note": "首次收录。依据第三方档案记录的运营方停运公告归为“公告停运”，不使用“跑路”定性。" }
+      ],
+      "timeline": [
+        { "date": "2025-11-26", "text": "官方频道称部分地区节点入口域名受到污染，要求用户更新订阅（运营方自述）。" },
+        { "date": "2026-04", "text": "官方频道先后要求更换订阅地址、更换协议，并称国内资源受到影响（运营方自述）。" },
+        { "date": "2026-07-08", "text": "官方频道发布停运公告，称剩余服务由承接平台提供。" },
+        { "date": "2026-07-09", "text": "官网停运公告更新，列出套餐、余额与按量套餐的处理方式；此后频道无新消息。" }
+      ],
+      "consumerAdvice": [
+        "原用户核对迁移时，以“不重新付款能否看到原套餐、到期时间与余额”为准。",
+        "被要求重新付款或补差价时，先停止付款并保存公告与订单截图（遮住订阅地址）。",
+        "不要访问网上流传的“新地址”或早年旧入口。"
+      ],
+      "relatedArticles": ["/risk-watch/airport-closure-list-2026/", "/risk-watch/airport-closure-refund-guide/", "/risk-watch/long-running-airport-risk/"]
+    },
+    {
+      "id": "RW-2026-002",
+      "brandName": "灵魂云",
+      "aliases": [],
+      "historicalDomain": [
+        { "domain": "linghunyun.com", "basis": "社区用户报告中填写的机场网址", "note": "据第三方档案，原官网已失效并由他人持有，请勿访问或登录" },
+        { "domain": "dash.linghun.me", "basis": "社区用户报告中填写的面板地址", "note": "已失效，请勿访问或登录" }
+      ],
+      "identityNote": "灵魂云与本站品牌资料库收录的“灵动云”是两个不同的品牌，请勿混淆。2026年6月网上出现过自称“灵魂云官网”的非官方导流站；一份落款“Skyorgo 团队”的迁移通知发出方无法核实。",
+      "eventDate": "2026-06",
+      "eventDatePrecision": "range",
+      "eventDateText": "2026年6月中下旬至7月（用户反映的全面不可用起点在6月14日至7月1日之间）",
+      "eventType": "C",
+      "eventSummary": "公开社区自2026年7月起出现多份用户报告：节点从6月中下旬起陆续全部无法连接，官网与用户面板无法登录，7月中旬面板显示404。有用户转贴一份日期为6月21日、称账户已迁往新网站的通知，但发出方无法核实，多名用户反映该新网站随后也无法使用。未见运营方停运公告或退款说明。",
+      "evidenceType": ["社区用户报告", "第三方停运档案"],
+      "evidenceSources": [
+        { "title": "[机场跑路/预警] 灵魂云跑路了吗 · Issue #280", "url": "https://github.com/limbopro/Paolujichang/issues/280", "publisher": "GitHub 公开社区（limbopro/Paolujichang）", "kind": "社区用户报告", "retrievedAt": "2026-12-07", "note": "多名用户按模板报告不可用时间与使用时长" },
+        { "title": "灵魂云停运始末（机场K 跑路机场档案）", "url": "https://jichangk.blog/closures/linghunyun/", "publisher": "机场K（第三方）", "kind": "第三方停运档案", "retrievedAt": "2026-12-07", "note": "档案自述状态核查日为 2026-10-28" }
+      ],
+      "verificationStatus": "cross_checked",
+      "refundStatus": "未见运营方退款或补偿说明；转贴的迁移通知发出方无法核实，待核实。",
+      "operatorResponse": null,
+      "lastReviewedAt": "2026-12-07",
+      "resolutionStatus": "据第三方档案 2026-10-28 核查，未见恢复运营迹象；本站未独立复核。",
+      "statusHistory": [
+        { "date": "2026-12-07", "status": "C", "note": "首次收录。两个公开来源描述一致，但均为社区报告与第三方整理，本站未独立核实，归为“社区报告停服”。" }
+      ],
+      "timeline": [
+        { "date": "2026-04", "text": "有用户事后反映服务开始不稳定，可用节点明显减少。" },
+        { "date": "2026-06-21", "text": "一份落款“Skyorgo 团队”的迁移通知标注此日期，发出方无法核实。" },
+        { "date": "2026-06-25", "text": "社区报告称所有节点无法连接、官网无法登录。" },
+        { "date": "2026-07-11", "text": "有用户贴出面板显示 404 的截图。" }
+      ],
+      "consumerAdvice": [
+        "不要在自称“灵魂云官网”的新网站登录、充值或提交原账号信息。",
+        "曾在旧地址输入过的密码如在其他网站使用，应尽快修改。",
+        "保存原订单与付款记录，以备日后说明情况。"
+      ],
+      "relatedArticles": ["/risk-watch/airport-closure-list-2026/", "/risk-watch/fake-airport-website/", "/risk-watch/airport-closure-refund-guide/"]
+    },
+    {
+      "id": "RW-2026-003",
+      "brandName": "TeaCat",
+      "aliases": ["茶猫", "Teacat"],
+      "historicalDomain": [
+        { "domain": "teacat.cloud", "basis": "社区用户报告中填写的机场网址", "note": "据第三方档案，原官网与旧入口已失效，请勿访问或登录" }
+      ],
+      "identityNote": "停服期间出现过与原官网同名、后缀不同的网站，公开社区有人提醒其为钓鱼站；Telegram 上多个名称含 Teacat 的群组或频道无法确认为官方渠道。据用户转述的迁移平台“skygo”与原运营方关系无法确认。",
+      "eventDate": "2026-06",
+      "eventDatePrecision": "range",
+      "eventDateText": "2026年6月起逐步停服；7月中下旬最后的联系渠道与迁移平台失效",
+      "eventType": "C",
+      "eventSummary": "2026年6月13日起，公开社区出现用户报告：节点陆续失效、刷新订阅报错、官网无法登录且联系不上运营方；同期也有用户称仍有少量节点可用。7月有用户反映 Telegram 机器人无响应，据用户转述活跃群曾通知转移到名为“skygo”的平台，几天后群被禁言或解散，新平台也无法使用。未见运营方停运公告或退款说明。",
+      "evidenceType": ["社区用户报告", "第三方停运档案"],
+      "evidenceSources": [
+        { "title": "[机场跑路/预警] Teacat茶猫 · Issue #259", "url": "https://github.com/limbopro/Paolujichang/issues/259", "publisher": "GitHub 公开社区（limbopro/Paolujichang）", "kind": "社区用户报告", "retrievedAt": "2026-12-07", "note": "多名用户跟帖，部分用户称仍有少量节点可用" },
+        { "title": "Teacat（茶猫）停运始末（机场K 跑路机场档案）", "url": "https://jichangk.blog/closures/teacat/", "publisher": "机场K（第三方）", "kind": "第三方停运档案", "retrievedAt": "2026-12-07", "note": "档案自述状态核查日为 2026-10-28" }
+      ],
+      "verificationStatus": "cross_checked",
+      "refundStatus": "未见运营方退款或补偿说明，待核实。",
+      "operatorResponse": null,
+      "lastReviewedAt": "2026-12-07",
+      "resolutionStatus": "据第三方档案 2026-10-28 核查，服务未恢复；本站未独立复核。",
+      "statusHistory": [
+        { "date": "2026-12-07", "status": "C", "note": "首次收录。两个公开来源描述一致，本站未独立核实，归为“社区报告停服”。" }
+      ],
+      "timeline": [
+        { "date": "2026-06-13", "text": "社区报告：节点基本不可用、订阅报错、官网无法登录。" },
+        { "date": "2026-06-15", "text": "有用户称少数线路仍可连接，官网已无法登录。" },
+        { "date": "2026-07-13", "text": "据用户转述，活跃群通知转移到新平台。" },
+        { "date": "2026-07-19", "text": "有用户称群已禁言或解散，新平台同样无法使用。" }
+      ],
+      "consumerAdvice": [
+        "不要在同名不同后缀的网站登录或付款。",
+        "“转移到新平台”的通知若无法从原官方渠道核实，不要在新平台付款。",
+        "节点逐步减少、官网换界面后无法登录同时出现时，应停止续费。"
+      ],
+      "relatedArticles": ["/risk-watch/airport-closure-list-2026/", "/risk-watch/fake-airport-website/", "/risk-watch/how-to-tell-airport-closure/"]
+    },
+    {
+      "id": "RW-2025-001",
+      "brandName": "AiFun",
+      "aliases": ["爱翻", "AiFun VPN"],
+      "historicalDomain": [],
+      "identityNote": "第三方档案注明，暂停公告发布前后同一频道出现多条与服务无关的匿名帖子，公告真实性因此有所保留。原官网与面板地址已失效并由他人持有。",
+      "eventDate": "2025-07-17",
+      "eventDatePrecision": "day",
+      "eventDateText": "2025年7月16日晚起节点不可用，7月17日凌晨发布暂停公告",
+      "eventType": "A",
+      "eventSummary": "据第三方停运档案记录，2025年7月16日晚起节点无法使用，次日凌晨官方 Telegram 频道发布一句话公告，宣布暂停服务并称整顿后给予双倍补偿，未给出时间或办法。此后服务未恢复，频道无新消息；有用户反映工单无人回复、旧账号无法登录。停服前数日官方曾更换订阅域名、暂停注册赠送体验套餐。",
+      "evidenceType": ["运营方暂停公告（经第三方档案转述）", "第三方停运档案"],
+      "evidenceSources": [
+        { "title": "AiFun（爱翻）停运始末（机场K 跑路机场档案）", "url": "https://jichangk.blog/closures/aifun/", "publisher": "机场K（第三方）", "kind": "第三方停运档案", "retrievedAt": "2026-12-07", "note": "档案自述状态核查日为 2026-10-28" }
+      ],
+      "verificationStatus": "single_source",
+      "refundStatus": "公告提到双倍补偿，但未见任何时间表、办法或兑现记录；待核实。",
+      "operatorResponse": "运营方发布过暂停服务公告（据第三方档案），此后无后续说明。",
+      "lastReviewedAt": "2026-12-07",
+      "resolutionStatus": "据第三方档案 2026-10-28 核查，服务未恢复；本站未独立复核。",
+      "statusHistory": [
+        { "date": "2026-12-07", "status": "A", "note": "首次收录。依据第三方档案记录的暂停公告归为“公告停运”；公告称“暂停”而非“结束”，但长期未恢复。" }
+      ],
+      "timeline": [
+        { "date": "2025-07-12", "text": "官方通知更换订阅域名。" },
+        { "date": "2025-07-13", "text": "官方通知暂停注册赠送体验套餐。" },
+        { "date": "2025-07-16", "text": "晚间起节点无法使用。" },
+        { "date": "2025-07-17", "text": "官方频道发布暂停服务公告，称整顿后补偿；此后无新消息。" }
+      ],
+      "consumerAdvice": [
+        "公告只写“暂停”与事后补偿、却没有恢复时间与办法时，应按停运处理并停止续费。",
+        "不要相信自称“新官网”“补偿入口”的地址。",
+        "短时间内集中更换域名、暂停赠送等调整时，不宜购买长周期套餐。"
+      ],
+      "relatedArticles": ["/risk-watch/airport-closure-list-2026/", "/risk-watch/how-to-tell-airport-closure/", "/risk-watch/airport-closure-refund-guide/"]
+    },
+    {
+      "id": "RW-2025-002",
+      "brandName": "快帆云",
+      "aliases": [],
+      "historicalDomain": [
+        { "domain": "kfyun.uk", "basis": "社区用户报告中填写的机场网址", "note": "据第三方档案，原官网与各入口已失效，部分现由他人持有，请勿访问或登录" }
+      ],
+      "identityNote": "仅指以“快帆云”名义提供订阅的这家机场，请勿与名称相近的其他产品混淆。社区报告首帖填写的不可用日期为“02.26.2024”，但后续跟帖与第三方档案均记录为2025年2月26日，本站按2025年记录，并保留此差异说明。",
+      "eventDate": "2025-02-26",
+      "eventDatePrecision": "day",
+      "eventDateText": "2025年2月26日（多名用户反映当天下午起无法使用）",
+      "eventType": "C",
+      "eventSummary": "2025年2月26日下午起，多名用户在公开社区反映官网所有地址打不开、全部节点失效，此前当天早上仍可使用；有用户称给官方邮箱发信无回复，Telegram 上也联系不上。第三方档案另记录3月初联系邮箱拒收。未见停运、退款或迁移说明。用户提到的套餐包括半年付、年付与不限时流量包。",
+      "evidenceType": ["社区用户报告", "第三方停运档案"],
+      "evidenceSources": [
+        { "title": "[快帆云预警] · Issue #81", "url": "https://github.com/limbopro/Paolujichang/issues/81", "publisher": "GitHub 公开社区（limbopro/Paolujichang）", "kind": "社区用户报告", "retrievedAt": "2026-12-07", "note": "首帖填写日期为 2024，跟帖用户写明 2025.2.26" },
+        { "title": "快帆云停运始末（机场K 跑路机场档案）", "url": "https://jichangk.blog/closures/kuaifanyun/", "publisher": "机场K（第三方）", "kind": "第三方停运档案", "retrievedAt": "2026-12-07", "note": "档案自述状态核查日为 2026-10-28" }
+      ],
+      "verificationStatus": "cross_checked",
+      "refundStatus": "未见退款或迁移说明；有用户称联系邮箱后来拒收。退款结果待核实。",
+      "operatorResponse": null,
+      "lastReviewedAt": "2026-12-07",
+      "resolutionStatus": "据第三方档案 2026-10-28 核查，服务未恢复；本站未独立复核。",
+      "statusHistory": [
+        { "date": "2026-12-07", "status": "C", "note": "首次收录。核对年份差异后按 2025-02-26 记录；本站未独立核实，归为“社区报告停服”。" }
+      ],
+      "timeline": [
+        { "date": "2025-01", "text": "导航页上的一个入口地址被替换（第三方档案记录）。" },
+        { "date": "2025-02-26", "text": "下午起官网所有地址与全部节点失效，多名用户在社区报告。" },
+        { "date": "2025-03-03", "text": "有用户称官方联系邮箱拒收邮件。" }
+      ],
+      "consumerAdvice": [
+        "多个备用入口属于同一运营方，只能应对单个地址被封锁，不能分散停运风险。",
+        "购买前在官网之外另记一个公开的公告或客服渠道。",
+        "停用后删除客户端里指向旧地址的订阅链接。"
+      ],
+      "relatedArticles": ["/risk-watch/airport-closure-list-2026/", "/risk-watch/first-purchase-yearly-plan-risk/", "/risk-watch/nodes-down-vs-closure/"]
+    },
+    {
+      "id": "RW-2025-003",
+      "brandName": "FCCloud",
+      "aliases": [],
+      "historicalDomain": [],
+      "identityNote": "社区报告 Issue #77 的标题同时点名 FCCloud 与名称相近的 SFCloud，多数跟帖没有说明是哪一家；另有第三方名单把名称相近的 EFCloud 与 FCCloud 合并记录。本档案只记录 FCCloud，不把其他名称视为别名。",
+      "eventDate": "2025-02",
+      "eventDatePrecision": "month",
+      "eventDateText": "2025年2月（2月10日起出现停服讨论，2月27日首次有用户单独点名 FCCloud）",
+      "eventType": "C",
+      "eventSummary": "2025年2月起，公开社区出现节点全部不可用、工单多日无人回复的报告，但早期报告同时提到两家名称相近的机场，无法区分；2月27日首次有用户单独点名 FCCloud。第三方档案记录其面板2月中旬仍可打开、3月20日已无法访问，官方频道没有停运或退款通知。",
+      "evidenceType": ["社区用户报告（存在名称混淆）", "第三方停运档案"],
+      "evidenceSources": [
+        { "title": "SFCloud和FCCloud疑似跑路 · Issue #77", "url": "https://github.com/limbopro/Paolujichang/issues/77", "publisher": "GitHub 公开社区（limbopro/Paolujichang）", "kind": "社区用户报告", "retrievedAt": "2026-12-07", "note": "标题同时点名两家，多数跟帖未区分品牌" },
+        { "title": "FCCloud 停运始末（机场K 跑路机场档案）", "url": "https://jichangk.blog/closures/fccloud/", "publisher": "机场K（第三方）", "kind": "第三方停运档案", "retrievedAt": "2026-12-07", "note": "档案自述状态核查日为 2026-10-28" }
+      ],
+      "verificationStatus": "partial",
+      "refundStatus": "未见 FCCloud 的退款、补偿或迁移说明，待核实。",
+      "operatorResponse": null,
+      "lastReviewedAt": "2026-12-07",
+      "resolutionStatus": "据第三方档案 2026-10-28 核查，服务未恢复；本站未独立复核。",
+      "statusHistory": [
+        { "date": "2026-12-07", "status": "C", "note": "首次收录。社区报告存在名称混淆，核实状态标为“部分核对”。" }
+      ],
+      "timeline": [
+        { "date": "2024-10-01", "text": "官方频道发出现存最后一条消息（第三方档案记录）。" },
+        { "date": "2025-02-10", "text": "社区出现同时点名两家机场的停服讨论。" },
+        { "date": "2025-02-27", "text": "首次有用户单独点名 FCCloud。" },
+        { "date": "2025-03-20", "text": "面板已无法访问（第三方档案记录）。" }
+      ],
+      "consumerAdvice": [
+        "看到停运名单时，先核对品牌全称与域名，名称相近的机场常被混在一起。",
+        "官方频道长期不更新、工单多日不回同时出现时，应停止续费。",
+        "第三方流传的“按比例接收用户”说法不是原运营方的退款安排。"
+      ],
+      "relatedArticles": ["/risk-watch/airport-closure-list-2026/", "/risk-watch/how-to-tell-airport-closure/", "/risk-watch/ranking-closed-brand-policy/"]
+    },
+    {
+      "id": "RW-2025-004",
+      "brandName": "ACA",
+      "aliases": ["学园都市机场", "Academy City Airport"],
+      "historicalDomain": [],
+      "identityNote": "“ACA”这一缩写也被其他机构和产品使用，请注意区分；有第三方名单写作“Academic City Airport”，指同一家。与订阅绑定的影音服务和第三方提到的其他影音服务关系无法确认。",
+      "eventDate": "2025-01",
+      "eventDatePrecision": "month",
+      "eventDateText": "2025年1月（用户报告集中在1月12日至14日）",
+      "eventType": "C",
+      "eventSummary": "据第三方停运档案记录，2025年1月中旬起有用户反映大部分节点失效、几个官网无法访问、联系不上运营方，1月14日仍有少量节点可用；官方频道最后一帖停在2024年12月20日，此后未见停运、退款或迁移说明。有用户提到续了年付、购买的不限期流量只用了一小部分。",
+      "evidenceType": ["社区用户报告（经第三方档案整理）", "第三方停运档案"],
+      "evidenceSources": [
+        { "title": "ACA（学园都市机场）停运始末（机场K 跑路机场档案）", "url": "https://jichangk.blog/closures/aca/", "publisher": "机场K（第三方）", "kind": "第三方停运档案", "retrievedAt": "2026-12-07", "note": "档案自述状态核查日为 2026-10-28" }
+      ],
+      "verificationStatus": "single_source",
+      "refundStatus": "未见退款、补偿或迁移说明；2024年公布过的有条件退款规则不能说明停服后的处理方式。待核实。",
+      "operatorResponse": null,
+      "lastReviewedAt": "2026-12-07",
+      "resolutionStatus": "据第三方档案 2026-10-28 核查，服务未恢复；本站未独立复核。",
+      "statusHistory": [
+        { "date": "2026-12-07", "status": "C", "note": "首次收录。目前仅有一个公开来源，核实状态标为“单一来源”。" }
+      ],
+      "timeline": [
+        { "date": "2023-06-03", "text": "官方频道宣布开业（第三方档案记录）。" },
+        { "date": "2024-12-20", "text": "官方频道最后一帖。" },
+        { "date": "2025-01-12", "text": "有用户事后反映从这天起无法使用。" },
+        { "date": "2025-01-14", "text": "社区报告大部分节点失效、联系不上运营方。" }
+      ],
+      "consumerAdvice": [
+        "不限期流量包与长周期套餐在停运时损失最大，首次购买应避免大额预付。",
+        "与订阅绑定的附加服务（如影音账号）会随订阅一起失效。",
+        "停运前公布的退款规则不能视为停运后的承诺。"
+      ],
+      "relatedArticles": ["/risk-watch/airport-closure-list-2026/", "/risk-watch/first-purchase-yearly-plan-risk/", "/risk-watch/airport-closure-refund-guide/"]
+    },
+    {
+      "id": "RW-2024-001",
+      "brandName": "DuangCloud",
+      "aliases": ["DC"],
+      "historicalDomain": [
+        { "domain": "duangweb.com", "basis": "社区用户留言中提到的引导页地址", "note": "据第三方档案，原官网与旧入口已失效，请勿访问或登录" }
+      ],
+      "identityNote": "停服后流传的“改名后需重新下单”的说法无法证实，本档案不将其他品牌视为 DuangCloud 的延续。第一次中断期间，有用户反映官方用户群出现冒充的机器人。",
+      "eventDate": "2024-11-22",
+      "eventDatePrecision": "range",
+      "eventDateText": "2024年11月下旬至12月（此前9月初曾中断一次，10月中旬恢复）",
+      "eventType": "C",
+      "eventSummary": "公开社区记录显示，DuangCloud 于2024年9月初首次出现官网与节点全部失效，10月中旬服务恢复；恢复期间有用户反映工单两三周无人回复、用户群仍禁言，也有用户称获补时长。11月中旬节点再次中断，11月下旬起多名用户反映节点全部不通，12月中旬官网也无法打开。两次中断期间官方频道均无说明，此后未见停运公告或退款安排。",
+      "evidenceType": ["社区用户报告", "第三方停运档案"],
+      "evidenceSources": [
+        { "title": "DuangCloud跑路，官网进不去，节点全红 · Issue #44", "url": "https://github.com/limbopro/Paolujichang/issues/44", "publisher": "GitHub 公开社区（limbopro/Paolujichang）", "kind": "社区用户报告", "retrievedAt": "2026-12-07", "note": "讨论中记录了恢复与再次停服两个阶段" },
+        { "title": "DuangCloud 停运始末（机场K 跑路机场档案）", "url": "https://jichangk.blog/closures/duangcloud/", "publisher": "机场K（第三方）", "kind": "第三方停运档案", "retrievedAt": "2026-12-07", "note": "档案自述状态核查日为 2026-10-28" }
+      ],
+      "verificationStatus": "cross_checked",
+      "refundStatus": "第一次恢复后据用户转述可通过工单申请补时长，执行情况不一；第二次停服后未见退款或补偿说明。待核实。",
+      "operatorResponse": null,
+      "lastReviewedAt": "2026-12-07",
+      "resolutionStatus": "据第三方档案 2026-10-28 核查，服务未恢复；本站未独立复核。",
+      "statusHistory": [
+        { "date": "2026-12-07", "status": "C", "note": "首次收录。记录包含一次中途恢复（2024-10）与再次停服；本站未独立核实，归为“社区报告停服”。" }
+      ],
+      "timeline": [
+        { "date": "2024-08-09", "text": "官方频道最后一条运营消息（第三方档案记录）。" },
+        { "date": "2024-09-01", "text": "第一次中断：官网与节点全部不通。" },
+        { "date": "2024-10-16", "text": "多名用户反映服务恢复。" },
+        { "date": "2024-11-22", "text": "再次出现大面积节点失效、工单无人回复。" },
+        { "date": "2024-12-14", "text": "有用户称官网也无法打开。" }
+      ],
+      "consumerAdvice": [
+        "中断后恢复不代表风险解除，恢复期间不宜续费长周期。",
+        "恢复后工单长期不回、用户群持续禁言，应视为仍未解除的异常信号。",
+        "不要相信自称原团队、可补偿或退款的新地址与账号。"
+      ],
+      "relatedArticles": ["/risk-watch/airport-closure-list-2026/", "/risk-watch/long-running-airport-risk/", "/risk-watch/nodes-down-vs-closure/"]
+    }
+  ]
+}

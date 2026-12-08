@@ -1,0 +1,14 @@
+{
+  "$comment": "评估记录模板（下划线开头不导入）。每个维度必须给出样本数与证据文件路径；样本不足最低标准的维度不参与评分。",
+  "brand": "example-brand",
+  "assessedAt": "2026-12-31",
+  "scope": "中国大陆电信/联通/移动家庭宽带，2026-12-01 至 2026-12-31",
+  "limitations": "仅覆盖上海与广州两个测试地区",
+  "dimensions": {
+    "stability": { "score": 0, "samples": 14, "periodDays": 14, "evidence": ["data/sources/example-brand-uptime-2026-12.csv"] },
+    "ipQuality": { "score": 0, "samples": 5, "evidence": ["data/sources/example-brand-ip-2026-12.md"] },
+    "clients": { "score": 0, "samples": 3, "evidence": ["data/sources/example-brand-clients-2026-12.md"] },
+    "transparency": { "score": 0, "samples": 1, "evidence": ["data/sources/example-brand-policy-2026-12.md"] },
+    "history": { "score": 0, "samples": 1, "evidence": ["data/sources/example-brand-history.md"] }
+  }
+}

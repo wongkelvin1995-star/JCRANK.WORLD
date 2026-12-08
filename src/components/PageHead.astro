@@ -1,0 +1,14 @@
+---
+import Icon from './Icon.astro';
+interface Props { title: string; lead?: string; eyebrow?: string; meta?: { icon: string; text: string }[] }
+const { title, lead, eyebrow, meta = [] } = Astro.props;
+---
+<header class="page-head">
+  <div class="wrap">
+    {eyebrow && <div class="eyebrow">{eyebrow}</div>}
+    <h1>{title}</h1>
+    {lead && <p class="lead">{lead}</p>}
+    <slot />
+    {meta.length > 0 && <div class="meta-line">{meta.map((m) => <span><Icon name={m.icon} size={14} />{m.text}</span>)}</div>}
+  </div>
+</header>

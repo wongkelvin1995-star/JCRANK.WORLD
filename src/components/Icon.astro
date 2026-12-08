@@ -1,0 +1,17 @@
+---
+// Lucide Icons（ISC 许可）构建时内联，零运行时 JS
+import fs from 'node:fs';
+import path from 'node:path';
+interface Props { name: string; size?: number; class?: string; label?: string }
+const { name, size = 18, class: cls = '', label } = Astro.props;
+const file = path.join(process.cwd(), 'node_modules/lucide-static/icons', `${name}.svg`);
+let svg = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+if (!svg) throw new Error(`Icon not found: ${name}`);
+svg = svg
+  .replace(/<!--[\s\S]*?-->/g, '')
+  .replace(/width="\d+"/, `width="${size}"`)
+  .replace(/height="\d+"/, `height="${size}"`)
+  .replace(/class="[^"]*"/, `class="icon ${cls}"`)
+  .replace('<svg', label ? `<svg role="img" aria-label="${label}"` : '<svg aria-hidden="true" focusable="false"');
+---
+<Fragment set:html={svg} />

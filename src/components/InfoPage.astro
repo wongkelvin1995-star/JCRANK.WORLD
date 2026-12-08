@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from './PageHead.astro';
+interface Props { title: string; h1: string; description: string; path: string; lead?: string; crumb: string; updated?: string }
+const { title, h1, description, path, lead, crumb, updated = '2026-12-07' } = Astro.props;
+---
+<Base title={title} description={description} path={path} crumbs={[{ name: crumb }]}>
+  <PageHead title={h1} lead={lead} meta={[{ icon: 'calendar', text: `最近更新：${updated}` }]} />
+  <section class="section" style="padding-top:28px"><div class="wrap"><div class="prose"><slot /></div></div></section>
+</Base>

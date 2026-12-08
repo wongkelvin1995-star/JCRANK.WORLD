@@ -1,0 +1,17 @@
+---
+import Icon from './Icon.astro';
+interface Props { href: string; title: string; description: string; category: string; date: Date; no?: number; noLabel?: string; headingLevel?: 'h2' | 'h3' }
+const { href, title, description, category, date, no, noLabel, headingLevel = 'h3' } = Astro.props;
+const iso = date.toISOString().slice(0, 10);
+const H = headingLevel;
+---
+<a class="card card-link card--flat research-card" href={href}>
+  <div class="research-card__meta">
+    {no != null && <span class="research-card__no">{noLabel ?? String(no).padStart(2, '0')}</span>}
+    <span class="tag tag--gold">{category}</span>
+    <time datetime={iso}>{iso}</time>
+  </div>
+  <H class="research-card__title">{title}</H>
+  <p class="research-card__desc">{description}</p>
+  <span class="research-card__more">阅读全文<Icon name="arrow-right" size={14} /></span>
+</a>

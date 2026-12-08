@@ -1,0 +1,46 @@
+---
+// 套餐档位列表（预算中心共用）：品牌、套餐名、实际支付价格、计费周期、流量、线路、品牌详情与官网入口。
+// 前 visible 条直接显示，其余放在 <details> 中（内容始终在 HTML 内，可被抓取）。
+import Icon from './Icon.astro';
+import { bySlug, outLink, yuan, gb, perGB, type PlanItem } from '../lib/data';
+interface Props { items: PlanItem[]; visible?: number; label: string }
+const { items, visible = 8, label } = Astro.props;
+const head = items.slice(0, visible);
+const rest = items.slice(visible);
+const saving = (p: PlanItem) => (p.yearlyFromMonthly ? Math.round((1 - p.price / p.yearlyFromMonthly) * 100) : null);
+---
+{[head, rest].map((group, gi) => {
+  if (!group.length) return null;
+  const list = (
+    <ul class="plan-rows">
+      {group.map((p) => {
+        const a = bySlug(p.slug)!;
+        const link = outLink(a);
+        const s = saving(p);
+        return (
+          <li class="plan-row">
+            <div class="plan-row__top">
+              <div class="plan-row__name"><a href={`/brands/${p.slug}/`} class="strong">{p.brand}</a><span class="cell-sub">{p.plan}</span></div>
+              <div class="plan-row__price">
+                <b>{yuan(p.price)}</b><span class="plan-row__cycle">/{p.cycle === '月付' ? '月' : '年'}</span>
+                <span class="cell-sub">
+                  {p.trafficGB != null ? `${gb(p.trafficGB)}/月` : '流量见品牌页'}
+                  {p.kind === 'yearly' ? ` · 折合 ${yuan(p.monthlyEq)}/月` : p.perGB != null ? ` · ${perGB(p.perGB)}` : ''}
+                </span>
+                {s != null && s > 0 && <span class="cell-sub plan-row__save">比 12 个月月付少 {s}%</span>}
+              </div>
+            </div>
+            <div class="plan-row__bottom">
+              <span class="tags">{p.lines.slice(0, 3).map((l) => <span class="tag">{l}</span>)}</span>
+              <span class="plan-row__act">
+                <a class="btn btn--ghost btn--xs" href={`/brands/${p.slug}/`}>详情</a>
+                {link && <a class="btn btn--xs" {...link}>官网<Icon name="arrow-up-right" size={12} /></a>}
+              </span>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+  return gi === 0 ? list : <details class="plan-more"><summary>展开其余 {rest.length} 个{label}套餐</summary>{list}</details>;
+})}

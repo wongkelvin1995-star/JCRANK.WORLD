@@ -1,0 +1,27 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import FaqList from '../../components/FaqList.astro';
+import { FAQ } from '../../data/faq';
+const guides = (await getCollection('guides', (e) => !e.data.draft)).sort((a, b) => +b.data.publishedAt - +a.data.publishedAt);
+const jsonld = [{ '@type': 'FAQPage', mainEntity: FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }];
+---
+<Base title="机场知识与购买指南：20个常见问题解答 | 机场排行" description="机场知识与购买指南汇总价格与流量成本、购买避坑等选购指南，以及20个机场常见问题解答，涵盖排名计算、流量倍率、IEPL与IPLC、Clash支持、官网核实与运营风险识别。" path="/guides/" crumbs={[{ name: '知识与指南' }]} jsonld={jsonld}>
+  <PageHead eyebrow="Guides & Knowledge" title="机场知识与购买指南" lead="选购指南回答「怎么买、怎么算、怎么避坑」；常见问题知识库用简明的答案解释机场相关概念。所有内容均为一般知识分析。" />
+  <section class="section" style="padding-top:28px">
+    <div class="wrap">
+      <SectionHead title="选购指南" />
+      <div class="research-grid">{guides.map((g) => <ArticleCard href={`/guides/${g.id}/`} title={g.data.title} description={g.data.summary} category={g.data.category} date={g.data.publishedAt} no={g.data.no} />)}<ArticleCard href="/tools/" title="机场选购工具中心" description="流量成本、月付与年付、倍率、流量需求、预算筛选与需求匹配计算器。所有计算均在浏览器本地完成，可按预算与流量需求在本站收录的真实周期套餐中筛选。" category="工具" date={new Date('2026-12-07')} /></div>
+      <p class="small" style="margin-top:14px"><a href="/articles/">查看全部 20 篇原创研究 →</a></p>
+    </div>
+  </section>
+  <section class="section section--alt" id="faq">
+    <div class="wrap grid">
+      <div class="span-4"><SectionHead title="机场常见问题（20 条）" desc="点击问题展开答案。" /></div>
+      <div class="span-8"><FaqList items={FAQ} /></div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,14 @@
+---
+import Icon from './Icon.astro';
+interface Props { id?: string; idx?: string; eyebrow?: string; title: string; desc?: string; href?: string; linkText?: string; level?: 2 | 3 }
+const { id, idx, eyebrow, title, desc, href, linkText = '查看全部', level = 2 } = Astro.props;
+const H = `h${level}`;
+---
+<div class="sec-head">
+  <div>
+    {eyebrow && <div class="eyebrow">{idx && <span class="idx">{idx}</span>}{eyebrow}</div>}
+    <H id={id}>{title}</H>
+    {desc && <p class="sec-desc">{desc}</p>}
+  </div>
+  {href && <a class="sec-link" href={href}>{linkText}<Icon name="arrow-right" size={15} /></a>}
+</div>

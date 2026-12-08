@@ -1,0 +1,6 @@
+# Cloudflare Pages 路径重定向（www → 根域名请在 Cloudflare「Bulk Redirects」或规则中配置）
+/index.html  /  301
+/rankings/index.html  /rankings/  301
+# 原创研究中心：/research/ 目录本身没有列表页，统一指向全部 20 篇研究的索引页
+/research  /articles/  301
+/research/  /articles/  301

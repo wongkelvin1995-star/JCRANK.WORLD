@@ -1,0 +1,75 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Icon from '../../components/Icon.astro';
+import { speedtests, latencyTests, brandSpeedtests, bySlug, meta, dateZh } from '../../lib/data';
+import { INDEXABLE } from '../../lib/routes';
+const byDate = [...speedtests].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
+---
+<Base title="机场测速研究：节点延迟、晚高峰与实测档案 | 机场排行" description="机场测速研究档案整理站长测速、节点延迟截图与品牌方提供测速，分别标注测试时间、运营商、节点、工具与来源，说明晚高峰表现与单次测速的局限，不删除不理想记录。" path="/speedtests/" noindex={!INDEXABLE.speedtests} crumbs={[{ name: '测速研究' }]}>
+  <PageHead eyebrow="Network Performance Observatory" title="机场测速研究档案" lead="测速档案按来源分三类：站长测速（下载、上传、延迟、抖动）、节点延迟观察（客户端节点延迟截图整理）与品牌方提供测速。只有非品牌方来源的记录可参与评分；无法从资料中确认的字段保持「未知」。" meta={[{ icon: 'gauge', text: `站长测速 ${speedtests.length} 条` }, { icon: 'activity', text: `节点延迟 ${latencyTests.length} 条` }, { icon: 'server', text: `品牌方测速 ${brandSpeedtests.length} 份` }]} />
+
+  <section class="section" style="padding-top:28px">
+    <div class="wrap stack">
+      <SectionHead title="站长测速记录" desc="单节点测速结果，按日期倒序。晚高峰指北京时间 20:00–23:00。" />
+      <div class="table-wrap">
+        <table class="data" style="min-width:960px">
+          <thead><tr><th>品牌</th><th>日期</th><th>节点</th><th>运营商</th><th class="r">下载</th><th class="r">上传</th><th class="r">延迟</th><th class="r">抖动</th><th>工具</th><th>来源</th></tr></thead>
+          <tbody>{byDate.map((t) => (
+            <tr>
+              <td><a href={`/brands/${t.brand}/#tests`}>{bySlug(t.brand)?.nameZh}</a></td>
+              <td>{t.date ?? '未知'}{t.peakHour && <span class="tag tag--gold" style="margin-left:4px">晚高峰</span>}</td>
+              <td class="small">{t.node ?? '未知'}</td><td>{t.isp ?? '未知'}</td>
+              <td class="r strong">{t.downloadMbps ?? '—'} Mbps</td><td class="r">{t.uploadMbps ?? '—'} Mbps</td>
+              <td class="r">{t.latencyMs ?? '—'} ms</td><td class="r">{t.jitterMs ?? '—'} ms</td>
+              <td class="small">{t.tool ?? '未知'}</td><td><span class="tag">{t.source}</span></td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+      <div class="notice notice--warn"><Icon name="triangle-alert" /><p>同一品牌在不同时间、运营商与节点上的测速结果差异可能很大（例如晚高峰与白天）。这些记录数量仍少于测速评分维度的最低样本标准（至少 6 条、覆盖 3 个日期、含 2 条晚高峰），因此暂不计算测速得分。</p></div>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="peak">
+    <div class="wrap stack">
+      <SectionHead title="节点延迟观察与晚高峰对照" desc="来自客户端全节点延迟截图的整理数据。不同品牌的测试时段不同，表中标注了时段，横向比较时需谨慎。" />
+      <div class="table-wrap">
+        <table class="data" style="min-width:860px">
+          <thead><tr><th>品牌</th><th>测试时间</th><th>网络时段</th><th>节点</th><th class="r">响应率</th><th class="r">平均延迟</th><th class="r">最低 / 最高</th><th>来源</th></tr></thead>
+          <tbody>{latencyTests.map((t) => (
+            <tr>
+              <td><a href={`/brands/${t.brand}/#tests`}>{bySlug(t.brand)?.nameZh}</a></td>
+              <td class="small">{t.dateText ?? '未知'}{t.peakHour && <span class="tag tag--gold" style="margin-left:4px">晚高峰</span>}</td>
+              <td class="small">{t.period ?? '—'}</td><td class="small">{t.nodes ?? '—'}</td>
+              <td class="r">{t.responseRate != null ? `${t.responseRate}%` : '—'}</td><td class="r strong">{t.avgMs ?? '—'} ms</td>
+              <td class="r">{t.minMs ?? '—'} / {t.maxMs ?? '—'} ms</td><td><span class="tag">{t.source}</span></td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+      <p class="small muted">客户端延迟只反映连接握手时间，不等于下载速度，也不代表长期在线率；平均延迟只统计有读数的节点，不含超时节点。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap stack">
+      <SectionHead title="品牌方提供测速" desc="以下数据由品牌方提供，通常使用高带宽测试线路与多线程测速机器人，读数反映节点带宽上限，不代表家庭宽带的日常速度，不参与任何评分。" />
+      <div class="table-wrap">
+        <table class="data" style="min-width:860px">
+          <thead><tr><th>品牌</th><th>测试时间</th><th>工具 / 线路</th><th>各地区速度中位数（TLS 延迟）</th><th>异常节点</th></tr></thead>
+          <tbody>{brandSpeedtests.map((t) => (
+            <tr>
+              <td><a href={`/brands/${t.brand}/#tests`}>{bySlug(t.brand)?.nameZh}</a></td>
+              <td class="small">{t.dateText}</td><td class="small">{t.tool}<span class="cell-sub">{t.line}</span></td>
+              <td class="small">{t.regions.map((g: any) => `${g.region} ${g.mbps} Mbps（${g.tlsMs} ms）`).join('；')}</td>
+              <td class="small">{t.anomalies ?? '—'}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+      <p class="small muted">档案最近更新：{dateZh(meta.lastDataUpdate)}。机场排行不会通过删除不理想的测试记录美化品牌表现。<a href="/articles/speedtest-vs-stability/">如何正确理解测速与网络稳定性</a></p>
+    </div>
+  </section>
+</Base>

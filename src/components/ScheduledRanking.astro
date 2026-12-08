@@ -1,0 +1,206 @@
+---
+// 定时排行榜（Scheduled Airport Ranking）：灵动云固定置顶，其余品牌按 UTC+8 每 6 小时一期的种子洗牌轮换。
+// 首屏 HTML 按构建时所在周期输出完整品牌资料（可被抓取）；浏览器端用同一算法校准到当前周期并实时倒计时。
+// 品牌资料、价格、链接全部按品牌 ID（slug）读取，与展示顺序无关。
+import SectionHead from './SectionHead.astro';
+import BrandMark from './BrandMark.astro';
+import Icon from './Icon.astro';
+import { airports, entryPlan, outLink, yuan, gb, bySlug } from '../lib/data';
+// @ts-ignore — 共享的 JS 引擎
+import { boardFor, historyFor, periodIndex, periodInfo, PINNED_SLUG, SCHEDULE_VERSION, PERIOD_HOURS, HISTORY_DAYS } from '../../scripts/lib/schedule.mjs';
+
+const VISIBLE = 10;
+const slugs = airports.map((a) => a.slug);
+const idx = periodIndex(Date.now());
+const board = boardFor(slugs, idx);
+const next = periodInfo(idx + 1);
+const hist = historyFor(slugs, idx);
+const nameOf = (s: string) => bySlug(s)?.nameZh ?? s;
+const missing = airports.filter((a) => !outLink(a)).map((a) => a.nameZh);
+const deltaHtml = (r: { delta: number | null }, first: boolean) =>
+  first || r.delta == null ? '<span class="sr-d sr-d--new">首期推荐</span>'
+  : r.delta > 0 ? `<span class="sr-d sr-d--up" aria-label="比上一期靠前 ${r.delta} 位">▲ ${r.delta}</span>`
+  : r.delta < 0 ? `<span class="sr-d sr-d--down" aria-label="比上一期靠后 ${-r.delta} 位">▼ ${-r.delta}</span>`
+  : '<span class="sr-d sr-d--same" aria-label="展示顺序未变">—</span>';
+---
+<div class="sr" id="scheduled-ranking" data-version={SCHEDULE_VERSION}>
+  <SectionHead
+    id="sr-h" idx="03" eyebrow="SCHEDULED AIRPORT RANKING" title="2026机场推荐 · 定时排行榜"
+    desc="2026年有哪些机场值得关注？本站通过定时编辑推荐榜单，集中展示已收录的机场品牌，并结合套餐价格、网络线路、流量配置及不同使用需求，为读者提供更多机场选购参考。"
+  />
+  <div class="sr-intro">
+    <p>榜单每6小时自动更新一次，灵动云为本站固定置顶推荐品牌，其余品牌采用定时轮换机制，帮助读者发现更多不同定位的机场服务。</p>
+    <p class="sr-intro__note">本榜单属于编辑推荐展示，不代表实时测速结果或客观综合性能排名。</p>
+  </div>
+
+  <dl class="sr-stats" aria-label="定时排行榜状态">
+    <div><dt>当前榜单期数</dt><dd><b data-sr="issue">第 {board.period.issue} 期</b><span class="cell-sub" data-sr="code">{board.period.code}</span></dd></div>
+    <div><dt>本期生成时间</dt><dd><b data-sr="start">{board.period.date} {board.period.time}</b><span class="cell-sub">北京时间（UTC+8）</span></dd></div>
+    <div><dt>下一次更新</dt><dd><b data-sr="next">{next.date} {next.time}</b><span class="cell-sub">北京时间（UTC+8）</span></dd></div>
+    <div class="sr-stats__cd"><dt>距离下次更新</dt><dd><b class="sr-countdown" data-sr="countdown" aria-live="off">--:--:--</b><span class="cell-sub" data-sr="sync">按本机时间计时</span></dd></div>
+    <div><dt>已收录品牌</dt><dd><b>{slugs.length} 家</b><span class="cell-sub">新增品牌自动加入</span></dd></div>
+    <div><dt>更新周期 · 规则</dt><dd><b>每 {PERIOD_HOURS} 小时</b><span class="cell-sub">00/06/12/18 点 · 灵动云置顶 + 种子轮换（{SCHEDULE_VERSION}）</span></dd></div>
+  </dl>
+
+  <div class="sr-board is-collapsed" data-visible={VISIBLE}>
+    <div class="table-wrap">
+      <table class="data sr-table">
+        <caption class="sr-only">2026机场推荐定时排行榜：展示顺序、品牌、价格、年付、线路、节点覆盖与展示顺序变化</caption>
+        <thead>
+          <tr>
+            <th scope="col">展示顺序</th>
+            <th scope="col">机场品牌 · 核心定位</th>
+            <th scope="col" class="r">最低常规月付</th>
+            <th scope="col" class="r">年付总价 · 折月价</th>
+            <th scope="col">线路类型</th>
+            <th scope="col">节点覆盖</th>
+            <th scope="col" class="r">上一期</th>
+            <th scope="col" class="r">展示顺序变化</th>
+            <th scope="col" class="r">入口</th>
+          </tr>
+        </thead>
+        <tbody>
+          {board.rows.map((r: any) => {
+            const a = bySlug(r.slug)!;
+            const ep = entryPlan(a);
+            const link = outLink(a);
+            const pinned = r.slug === PINNED_SLUG;
+            return (
+              <tr class="sr-row" data-slug={a.slug} data-name={a.nameZh}>
+                <td class="sr-rank">
+                  <span class:list={['rank', r.pos <= 3 && `rank--${r.pos}`]} data-sr="pos">{r.pos}</span>
+                  {pinned && <span class="tag tag--gold sr-pin">本站置顶推荐</span>}
+                </td>
+                <td class="sr-brand">
+                  <a class="brand" href={`/brands/${a.slug}/`}><BrandMark name={a.nameZh} logo={a.logo} /><span class="sr-name">{a.nameZh}{a.nameEn && <span class="cell-sub">{a.nameEn}</span>}</span></a>
+                  <span class="sr-pos-text">{a.positioning ?? '品牌定位暂无资料'}</span>
+                </td>
+                <td class="r" data-label="最低常规月付">{ep ? <><b class="num">{yuan(ep.price)}</b><span class="cell-sub">{ep.trafficGB != null ? `${gb(ep.trafficGB)}/月` : '流量见详情'} · {ep.pkg.name}</span></> : <em class="pending">暂无</em>}</td>
+                <td class="r" data-label="年付总价 · 折月价">{ep?.yearly != null ? <><span class="num">{yuan(ep.yearly)}/年</span><span class="cell-sub">折合 {yuan(ep.yearlyMonthly)}/月</span></> : <em class="pending">无年付</em>}</td>
+                <td data-label="线路类型"><span class="tags">{a.lineTypes.map((l) => <span class="tag">{l}</span>)}</span></td>
+                <td class="sr-node" data-label="节点覆盖"><span class="sr-node__n">{a.nodeCountText ?? a.nodeCount ?? '—'} 个节点 · {a.regions.length} 个地区</span><span class="cell-sub">{a.regions.slice(0, 4).join('、')}{a.regions.length > 4 && ' 等'}</span></td>
+                <td class="r num" data-label="上一期" data-sr="prev">{r.prev ?? '—'}</td>
+                <td class="r" data-label="展示顺序变化" data-sr="delta" set:html={deltaHtml(r, board.first)} />
+                <td class="r sr-act">
+                  <a class="sr-detail" href={`/brands/${a.slug}/`}>品牌详情</a>
+                  {link ? <a class="sr-signup" href={link.href} rel={link.rel} target="_blank" title={`${a.nameZh} 注册入口（推广链接，新窗口打开）`}>立即注册 ↗</a> : <span class="small muted">注册链接缺失</span>}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    {board.rows.length > VISIBLE && (
+      <button type="button" class="btn btn--ghost sr-toggle" aria-expanded="false" aria-controls="scheduled-ranking">
+        <span data-sr="toggle-text">展开完整机场推荐榜单（共 {board.rows.length} 家）</span>
+      </button>
+    )}
+  </div>
+  <noscript><p class="small muted">当前显示的是页面生成时所在周期的榜单；启用 JavaScript 后会自动校准到当前周期并显示倒计时。</p></noscript>
+
+  <section class="sr-history" aria-labelledby="sr-history-h">
+    <h3 id="sr-history-h">历史机场推荐榜单</h3>
+    <p class="small muted">保留最近 {HISTORY_DAYS} 天、自上线首期（{periodInfo(board.period.idx - board.period.issue + 1).date} {periodInfo(board.period.idx - board.period.issue + 1).time}）起的每一期榜单，不包含上线前的任何记录。历史顺序由上方公开的确定性算法按期复算——同一期无论何时、在哪台设备复算，结果都相同；目前尚未启用服务器端数据库归档。</p>
+    <div class="sr-history__list" data-sr="history">
+      {hist.length ? hist.map((h: any) => (
+        <details class="sr-hist">
+          <summary>第 {h.period.issue} 期 · {h.period.date} {h.period.time}<span class="cell-sub">{h.period.code}</span></summary>
+          <ol>{h.order.map((s: string) => <li>{nameOf(s)}</li>)}</ol>
+        </details>
+      )) : <p class="small" data-sr="history-empty">目前为上线首期，尚无历史榜单。</p>}
+    </div>
+  </section>
+
+  <p class="sr-disclosure"><Icon name="info" size={15} />本榜单为本站定时编辑推荐榜单，灵动云为固定置顶推荐品牌，其余机场按照定时轮换机制展示。榜单顺序不代表实时网络性能、IP质量或客观综合评分。部分注册入口包含推广链接，本站可能获得相关推广佣金。{missing.length > 0 && ` 注册链接缺失：${missing.join('、')}。`}<a href="/disclosure/">商业关系披露</a></p>
+</div>
+
+<script>
+  // @ts-ignore — 与构建时相同的引擎
+  import { boardFor, historyFor, periodIndex, periodInfo } from '../../scripts/lib/schedule.mjs';
+
+  const root = document.getElementById('scheduled-ranking');
+  if (root) {
+    const tbody = root.querySelector<HTMLTableSectionElement>('.sr-table tbody')!;
+    const rows = new Map([...tbody.querySelectorAll<HTMLTableRowElement>('tr.sr-row')].map((tr) => [tr.dataset.slug!, tr]));
+    const slugs = [...rows.keys()];
+    const names = new Map([...rows].map(([s, tr]) => [s, tr.dataset.name!]));
+    const $ = (k: string) => root.querySelector<HTMLElement>(`[data-sr="${k}"]`);
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+    const pad = (n: number) => String(n).padStart(2, '0');
+    let offset = 0; // 服务器时间 - 本机时间
+    let current = -1;
+
+    const delta = (r: any, first: boolean) =>
+      first || r.delta == null ? '<span class="sr-d sr-d--new">首期推荐</span>'
+      : r.delta > 0 ? `<span class="sr-d sr-d--up" aria-label="比上一期靠前 ${r.delta} 位">▲ ${r.delta}</span>`
+      : r.delta < 0 ? `<span class="sr-d sr-d--down" aria-label="比上一期靠后 ${-r.delta} 位">▼ ${-r.delta}</span>`
+      : '<span class="sr-d sr-d--same" aria-label="展示顺序未变">—</span>';
+
+    const apply = (idx: number) => {
+      const board = boardFor(slugs, idx);
+      const next = periodInfo(idx + 1);
+      const changed = current !== -1 || [...tbody.rows].map((r) => r.dataset.slug).join() !== board.rows.map((r: any) => r.slug).join();
+      const paint = () => {
+        board.rows.forEach((r: any) => {
+          const tr = rows.get(r.slug)!;
+          const pos = tr.querySelector<HTMLElement>('[data-sr="pos"]')!;
+          pos.textContent = String(r.pos);
+          pos.className = 'rank' + (r.pos <= 3 ? ` rank--${r.pos}` : '');
+          tr.querySelector<HTMLElement>('[data-sr="prev"]')!.textContent = r.prev == null ? '—' : String(r.prev);
+          tr.querySelector<HTMLElement>('[data-sr="delta"]')!.innerHTML = delta(r, board.first);
+          tbody.appendChild(tr); // 按当期顺序重排（同一节点移动，不复制）
+        });
+        $('issue')!.textContent = `第 ${board.period.issue} 期`;
+        $('code')!.textContent = board.period.code;
+        $('start')!.textContent = `${board.period.date} ${board.period.time}`;
+        $('next')!.textContent = `${next.date} ${next.time}`;
+        const hist = historyFor(slugs, idx);
+        $('history')!.innerHTML = hist.length
+          ? hist.map((h: any) => `<details class="sr-hist"><summary>第 ${h.period.issue} 期 · ${h.period.date} ${h.period.time}<span class="cell-sub">${h.period.code}</span></summary><ol>${h.order.map((s: string) => `<li>${esc(names.get(s) ?? s)}</li>`).join('')}</ol></details>`).join('')
+          : '<p class="small">目前为上线首期，尚无历史榜单。</p>';
+      };
+      current = idx;
+      if (!changed) { paint(); return; }
+      tbody.classList.add('is-updating');
+      window.setTimeout(() => { paint(); tbody.classList.remove('is-updating'); }, 220);
+    };
+
+    const tick = () => {
+      const now = Date.now() + offset;
+      const idx = periodIndex(now);
+      if (idx !== current) apply(idx);
+      const left = Math.max(0, periodInfo(idx).endMs - now);
+      const s = Math.floor(left / 1000);
+      $('countdown')!.textContent = `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
+    };
+
+    // 用服务器响应头 Date 校准本机时钟，保证不同设备在同一周期看到同一榜单
+    const sync = async () => {
+      try {
+        const t0 = Date.now();
+        const res = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' });
+        const t1 = Date.now();
+        const server = Date.parse(res.headers.get('date') ?? '');
+        if (!Number.isNaN(server)) {
+          offset = server + 500 - (t0 + t1) / 2; // Date 头精确到秒，取中点
+          $('sync')!.textContent = Math.abs(offset) > 60000 ? '已按服务器时间校准（本机时钟偏差较大）' : '已按服务器时间校准';
+          tick();
+        }
+      } catch { /* 离线时沿用本机时间 */ }
+    };
+
+    tick();
+    window.setInterval(tick, 1000);
+    sync();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+
+    const board = root.querySelector<HTMLElement>('.sr-board')!;
+    const toggle = root.querySelector<HTMLButtonElement>('.sr-toggle');
+    toggle?.addEventListener('click', () => {
+      const open = board.classList.toggle('is-collapsed') === false;
+      toggle.setAttribute('aria-expanded', String(open));
+      $('toggle-text')!.textContent = open ? '收起，仅显示前 10 家' : `展开完整机场推荐榜单（共 ${slugs.length} 家）`;
+    });
+  }
+</script>

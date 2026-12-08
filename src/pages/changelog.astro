@@ -1,0 +1,17 @@
+---
+import InfoPage from '../components/InfoPage.astro';
+import { meta, METHOD_VERSION } from '../lib/data';
+// 资料更新记录：只记录真实发生的修改；新条目追加在最前面。
+const LOG = [
+  { date: '2026-12-07', items: [
+    `网站上线，发布排名规则 Airport Rank Score ${METHOD_VERSION}。`,
+    `收录首批 ${meta.counts.airports} 个机场品牌资料（来源：项目负责人提供的《推荐机场资料库（20 家）》，资料日期 2026-12-07），共 ${meta.counts.packages} 个套餐方案。`,
+    `整理 ${meta.counts.speedtests} 条站长测速记录、${meta.counts.latencyTests} 条节点延迟观察与 ${meta.counts.brandSpeedtests} 份品牌方提供测速（不计分）。`,
+    '发布六篇原创研究文章与 20 条常见问题。',
+    '综合评分榜、稳定性排行、月度报告与风险观察因样本或记录不足暂不发布，相关页面设置为不索引。',
+  ] },
+];
+---
+<InfoPage title="资料更新记录：品牌资料与排名规则变更日志 | 机场排行" h1="资料更新记录" crumb="资料更新记录" path="/changelog/" description="机场排行资料更新记录：按日期列出品牌资料收录与更正、套餐价格变化、测试记录新增、排名规则版本与页面发布情况，所有修改保留原始资料存档。" updated={meta.lastDataUpdate ?? '2026-12-07'} lead="本页按时间倒序记录网站资料、规则与页面的真实修改。">
+  {LOG.map((l) => <><h2>{l.date}</h2><ul>{l.items.map((i) => <li>{i}</li>)}</ul></>)}
+</InfoPage>

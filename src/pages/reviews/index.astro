@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Icon from '../../components/Icon.astro';
+import BrandMark from '../../components/BrandMark.astro';
+import { airports, speedtests, latencyTests, brandSpeedtests, median } from '../../lib/reviews';
+import { INDEXABLE } from '../../lib/routes';
+const rows = airports.map((a) => {
+  const st = speedtests.filter((t) => t.brand === a.slug);
+  return { a, st, lat: latencyTests.filter((t) => t.brand === a.slug), bst: brandSpeedtests.filter((t) => t.brand === a.slug), med: median(st.map((t) => t.downloadMbps)) };
+}).sort((x, y) => y.st.length + y.lat.length - (x.st.length + x.lat.length));
+---
+<Base title="机场测评与实测：各品牌测试记录汇总 | 机场排行" description="机场测评与实测汇总页：按品牌列出站长测速、节点延迟观察与品牌方提供测速的数量、下载中位数与测试时段，区分数据来源，说明样本不足时为何不给出测评结论。" path="/reviews/" noindex={!INDEXABLE.reviews} crumbs={[{ name: '机场测评' }]}>
+  <PageHead eyebrow="Reviews & Tests" title="机场测评与实测记录" lead="本页按品牌汇总测试资料的覆盖情况，帮助读者判断每个品牌的网络表现目前有多少可参考的证据。测试样本未达到评分标准前，机场排行不会给出「实测结论」式的评价。" />
+  <section class="section" style="padding-top:28px">
+    <div class="wrap stack">
+      <div class="table-wrap">
+        <table class="data" style="min-width:820px">
+          <thead><tr><th>品牌</th><th class="r">站长测速</th><th class="r">下载中位数</th><th class="r">节点延迟观察</th><th class="r">品牌方测速</th><th>证据覆盖</th></tr></thead>
+          <tbody>{rows.map(({ a, st, lat, bst, med }) => (
+            <tr>
+              <td><a class="brand" href={`/brands/${a.slug}/#tests`}><BrandMark name={a.nameZh} logo={a.logo} />{a.nameZh}</a></td>
+              <td class="r">{st.length}</td><td class="r">{med != null ? `${med} Mbps` : '—'}</td><td class="r">{lat.length}</td><td class="r">{bst.length}</td>
+              <td>{st.length + lat.length === 0 ? <span class="tag tag--risk">缺少站长测试</span> : st.length >= 6 ? <span class="tag tag--ok">样本达标</span> : <span class="tag tag--warn">样本不足</span>}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+      <div class="notice"><Icon name="info" /><p>下载中位数仅基于站长测速记录，样本少时波动大。完整记录见<a href="/speedtests/">测速研究档案</a>，评分标准见<a href="/methodology/">排名评估方法</a>。</p></div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,102 @@
+{
+  "updatedAt": "2026-12-07",
+  "list": [
+    {
+      "position": 1,
+      "nameZh": "灵动云",
+      "slug": "lingdongyun",
+      "listed": true
+    },
+    {
+      "position": 2,
+      "nameZh": "暮光加速",
+      "slug": "muguang",
+      "listed": true
+    },
+    {
+      "position": 3,
+      "nameZh": "微风网络",
+      "slug": "weifeng",
+      "listed": true
+    },
+    {
+      "position": 4,
+      "nameZh": "飞猫云",
+      "slug": "feimaoyun",
+      "listed": true
+    },
+    {
+      "position": 5,
+      "nameZh": "大佬云",
+      "slug": "dalaoyun",
+      "listed": true
+    },
+    {
+      "position": 6,
+      "nameZh": "FLYV",
+      "slug": "flyv",
+      "listed": true
+    },
+    {
+      "position": 7,
+      "nameZh": "浪网",
+      "slug": "langwang",
+      "listed": true
+    },
+    {
+      "position": 8,
+      "nameZh": "隐形人",
+      "slug": "yinxingren",
+      "listed": true
+    },
+    {
+      "position": 9,
+      "nameZh": "梯子云",
+      "slug": "tiziyun",
+      "listed": true
+    },
+    {
+      "position": 10,
+      "nameZh": "无忧",
+      "slug": "wuyou",
+      "listed": true
+    },
+    {
+      "position": 11,
+      "nameZh": "Firefly",
+      "slug": "firefly",
+      "listed": true
+    },
+    {
+      "position": 12,
+      "nameZh": "全球云",
+      "slug": "quanqiuyun",
+      "listed": true
+    },
+    {
+      "position": 13,
+      "nameZh": "唯兔云",
+      "slug": "weituyun",
+      "listed": true
+    },
+    {
+      "position": 14,
+      "nameZh": "灵猫",
+      "slug": "lingmao",
+      "listed": true
+    },
+    {
+      "position": 15,
+      "nameZh": "闪跃",
+      "slug": "shanyue",
+      "listed": true
+    }
+  ],
+  "extraListed": [
+    "kuajieyun",
+    "sogoyun",
+    "xingdaomeng",
+    "guangsuyun",
+    "u1s1"
+  ]
+}

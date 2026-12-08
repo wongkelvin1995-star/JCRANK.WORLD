@@ -1,0 +1,352 @@
+---
+import { allPosts, card } from '../lib/content';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import SectionHead from '../components/SectionHead.astro';
+import BrandMark from '../components/BrandMark.astro';
+import EditorialTable from '../components/EditorialTable.astro';
+import ScheduledRanking from '../components/ScheduledRanking.astro';
+import FaqList from '../components/FaqList.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { SITE } from '../config/site';
+import { FAQ } from '../data/faq';
+import {
+  airports, rankings, editorial, editorialOrder, meta, latencyTests, speedtests, brandSpeedtests, risks, reports, history,
+  bySlug, yuan, gb, perGB, cheapestCycle, brandStrengths, DIMENSIONS, METHOD_VERSION, dateZh,
+} from '../lib/data';
+
+const ordered = editorialOrder();
+const top20 = ordered.slice(0, 20);
+const picks = ordered.slice(0, 12);
+const articles = await allPosts();
+
+const special = [
+  { key: 'value', title: '性价比机场排行', icon: 'scale', desc: '按常规套餐每 GB 月度成本中位数排序', list: rankings.value, fmt: (v: number) => perGB(v) },
+  { key: 'price', title: '低价机场排行', icon: 'wallet', desc: '按周期套餐最低实际月付排序', list: rankings.price, fmt: (v: number) => yuan(v) + '/月' },
+  { key: 'traffic', title: '大流量机场排行', icon: 'hard-drive', desc: '按周期套餐最高每月流量排序', list: rankings.traffic, fmt: (v: number) => gb(v) + '/月' },
+  { key: 'premium', title: '高端机场研究', icon: 'award', desc: '提供独享或定制线路的品牌，按方案月价排序', list: rankings.premium, fmt: (v: number) => yuan(v) + '/月' },
+];
+
+// 入门套餐价格（真实资料）
+const entry = airports.map((a) => ({ a, p: cheapestCycle(a) })).filter((x) => x.p).sort((x, y) => x.p!.priceMonthly! - y.p!.priceMonthly!);
+const maxEntry = Math.max(...entry.map((x) => x.p!.priceMonthly!));
+const costRows = rankings.value.slice(0, 10);
+const maxCost = Math.max(...rankings.value.map((r) => r.value));
+
+// 节点覆盖：各地区被多少品牌覆盖（品牌资料口径）
+const regionCov = new Map<string, number>();
+airports.forEach((a) => a.regions.forEach((r) => regionCov.set(r, (regionCov.get(r) ?? 0) + 1)));
+const regions = [...regionCov.entries()].sort((a, b) => b[1] - a[1]);
+const clashCount = airports.filter((a) => /支持/.test(a.clashImport ?? '')).length;
+const viaSupport = airports.filter((a) => /客服/.test(a.thirdPartySubscription ?? '')).length;
+const ipDeclared = airports.filter((a) => a.ipType).length;
+const peak = latencyTests.filter((t) => t.peakHour);
+
+const SCENARIOS = [
+  { icon: 'sparkles', title: 'AI 工具', text: '优先关注晚高峰延迟、出口地区与 IP 质量；品牌标注的 AI 支持需以实际可用为准。', href: '/rankings/?ai=1' },
+  { icon: 'film', title: '海外影音', text: '关注带宽、流量规模与晚高峰表现；流媒体解锁随节点与平台变化，不应视为长期保证。', href: '/rankings/?media=1&traffic=300' },
+  { icon: 'briefcase', title: '跨境办公', text: '稳定性和低抖动比峰值速度更重要，视频会议对抖动与丢包更敏感。', href: '/rankings/?sort=nodes' },
+  { icon: 'wallet', title: '预算有限', text: '先比较最低实际月付与每 GB 成本，优先月付试用，避免一次性预付长周期。', href: '/rankings/?budget=20' },
+  { icon: 'hard-drive', title: '大流量下载', text: '比较周期套餐的最高月流量与每 GB 成本，并确认是否不限速与是否存在倍率。', href: '/rankings/?traffic=1000&sort=cost' },
+  { icon: 'monitor-smartphone', title: '多设备与第三方客户端', text: '核对设备数量限制与第三方订阅获取方式，部分品牌需联系客服申请订阅链接。', href: '/rankings/?clash=1' },
+];
+const TOOLS = [
+  ['套餐成本计算器', '#plan-cost'], ['每 GB 流量成本', '#cost-per-gb'], ['月付与年付对比', '#monthly-vs-yearly'], ['流量倍率计算', '#multiplier'],
+  ['流量需求估算', '#usage'], ['预算筛选器', '#budget'], ['多品牌套餐对比', '#multi-compare'], ['使用需求匹配', '#match'],
+];
+
+const jsonld = [{
+  '@type': 'ItemList', name: '机场排行 · 编辑推荐顺序（2026）', itemListOrder: 'https://schema.org/ItemListOrderAscending', numberOfItems: top20.length,
+  itemListElement: top20.map((a, i) => ({ '@type': 'ListItem', position: i + 1, name: a.nameZh, url: `${SITE.url}/brands/${a.slug}/` })),
+}];
+---
+<Base
+  title="机场推荐 - 2026机场推荐名单、机场排行榜与套餐价格比较 | 机场排行"
+  description="机场推荐与2026机场推荐名单：汇总20家机场品牌的套餐价格、月付流量、年付折月价、每GB成本与线路类型，价格资料已核实，并提供机场排行榜、预算选购指南、套餐对比与风险观察。"
+  path="/"
+  jsonld={jsonld}
+>
+  <!-- 02 + 03 Hero 与研究数据概览 -->
+  <section class="section" style="padding-top:clamp(28px,4vw,48px);background:linear-gradient(#fff,var(--bg-2))">
+    <div class="wrap grid">
+      <div class="span-7">
+        <div class="eyebrow">机场排行 · Airport Rank</div>
+        <h1 style="font-size:clamp(28px,2.2vw + 12px,44px)">2026机场推荐与机场排行榜</h1>
+        <p class="serif" style="font-size:20px;color:var(--navy);margin-bottom:18px">{SITE.slogan}</p>
+        <div class="prose-sm" style="max-width:720px">
+          <p>机场排行（Airport Rank）是一个专注于机场推荐、机场排名与网络服务消费研究的中文博客。本站围绕机场套餐价格、网络稳定性、节点覆盖、实际测速、客户端兼容性及服务政策等多个维度，建立具有参考价值的机场品牌资料库与排行榜体系。</p>
+          <p>对于正在寻找高性价比机场、稳定机场、大流量机场，或者适合 AI 工具、海外影音及跨境办公需求的用户，机场排行将根据现有品牌资料和测试记录提供多角度的选择建议。</p>
+          <p>不同机场具有不同的产品定位及使用限制。本站通过公开排名方法、注明数据来源和保留历史研究记录，帮助读者理解每一家机场的实际特点，而不是仅依据单次测速或宣传内容判断服务质量。</p>
+        </div>
+        <div class="row" style="margin-top:20px">
+          <a class="btn" href="#ranking"><Icon name="trophy" size={17} />查看机场排行榜</a>
+          <a class="btn btn--ghost" href="/2026/"><Icon name="calendar" size={17} />查看2026机场推荐</a>
+          <a class="btn btn--ghost" href="/methodology/"><Icon name="scale" size={17} />了解排名评估方法</a>
+        </div>
+      </div>
+      <aside class="span-5" aria-labelledby="overview-h">
+        <div class="card">
+          <div class="row between" style="margin-bottom:12px">
+            <h2 id="overview-h" style="font-size:17px;margin:0">研究数据概览</h2>
+            <span class="tag">规则 {METHOD_VERSION}</span>
+          </div>
+          <div class="stats">
+            <div class="stat"><span class="stat-value">{meta.counts.airports}</span><span class="stat-label">收录机场品牌</span></div>
+            <div class="stat"><span class="stat-value">{meta.counts.packages}</span><span class="stat-label">已整理套餐方案</span></div>
+            <div class="stat"><span class="stat-value">{meta.counts.speedtests}</span><span class="stat-label">站长测速记录</span></div>
+            <div class="stat"><span class="stat-value">{meta.counts.latencyTests}</span><span class="stat-label">节点延迟观察</span></div>
+            <div class="stat"><span class="stat-value">{meta.counts.brandSpeedtests}</span><span class="stat-label">品牌方提供测速（不计分）</span></div>
+            <div class="stat"><span class="stat-value">{meta.counts.scored}</span><span class="stat-label">进入综合评分榜</span></div>
+          </div>
+          <p class="small muted" style="margin:12px 0 0">最近资料更新：{dateZh(meta.lastDataUpdate) ?? '暂无'}。综合评分需满足稳定性、测速与性价比三项核心维度的最低样本标准，目前样本仍在积累，全部品牌显示为「待评估」。</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 04 编辑推荐 -->
+  <section class="section" aria-labelledby="picks-h">
+    <div class="wrap">
+      <SectionHead id="picks-h" idx="01" eyebrow="Editor's Choice" title="编辑推荐机场" desc="编辑推荐顺序为编辑选择，不代表综合评分高低；品牌定位与优势摘自品牌方资料，未经本站独立验证。以下品牌均与本站存在推广合作关系，详见商业关系披露。" href="/rankings/" linkText="完整编辑推荐榜" />
+      <div class="bento">
+        {picks.map((a, i) => {
+          const c = cheapestCycle(a);
+          const strengths = brandStrengths(a);
+          return (
+            <a class="card card-link pick-card" href={`/brands/${a.slug}/`}>
+              <div class="row" style="gap:12px">
+                <span class:list={['rank', i < 3 && `rank--${i + 1}`]}>{i + 1}</span>
+                <BrandMark name={a.nameZh} logo={a.logo} />
+                <div><h3 style="margin:0;font-size:17px">{a.nameZh}</h3>{a.nameEn && <span class="small muted">{a.nameEn}</span>}</div>
+              </div>
+              <div class="pick-block">
+                <span class="pick-label">品牌定位</span>
+                <p class="small" style="margin:0">{a.positioning ?? '品牌定位暂无资料'}</p>
+              </div>
+              <div class="pick-block">
+                <span class="pick-label">品牌优势</span>
+                {strengths.length
+                  ? <ul class="pick-list">{strengths.map((s) => <li><Icon name="check" size={14} />{s}</li>)}</ul>
+                  : <p class="small muted" style="margin:0">暂无资料</p>}
+              </div>
+              <div class="row between small pick-foot">
+                <span class="muted">最低月付 <b class="num" style="color:var(--navy)">{c ? yuan(c.priceMonthly) : '暂无'}</b>{c && <> · {gb(c.trafficGB)}</>}</span>
+                <span class="tags">{a.lineTypes.slice(0, 2).map((l) => <span class="tag">{l}</span>)}</span>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 + 06 综合排行榜 TOP 20 与智能筛选 -->
+  <section class="section section--alt" aria-labelledby="ranking">
+    <div class="wrap">
+      <SectionHead id="ranking" idx="02" eyebrow="Editor's Picks TOP 20" title="2026机场推荐排行榜 TOP 20｜编辑精选机场名单" desc={`本榜单汇总${top20.length}家机场品牌，从套餐价格、流量配置、网络线路、节点覆盖及不同使用需求等角度整理编辑推荐名单。读者可以通过品牌详情了解各家机场的核心特点，并结合自身预算进行选购比较。编辑推荐顺序不等同于客观综合评分排名，本站与收录品牌的推广合作关系以实际披露为准。`} href="/rankings/" linkText="可筛选与排序的机场排行榜" />
+      <EditorialTable rows={top20} caption="2026机场推荐排行榜 TOP 20：编辑推荐顺序、价格、流量、年付折月价、每 GB 成本与线路" />
+    </div>
+  </section>
+
+  <!-- 07 定时排行榜（替换原排名变化监测） -->
+  <section class="section" aria-labelledby="sr-h">
+    <div class="wrap">
+      <ScheduledRanking />
+    </div>
+  </section>
+
+  <!-- 08–12 专项排行 -->
+  <section class="section section--alt" aria-labelledby="special-h">
+    <div class="wrap">
+      <SectionHead id="special-h" idx="04" eyebrow="Specialized Rankings" title="专项机场排行榜" desc="专项排行只按单一、可核查的指标排序，指标取自品牌公开套餐资料。限时活动套餐、不限时流量包与独享方案不参与常规价格与成本排序。" />
+      <div class="bento">
+        {special.map((s) => (
+          <div class="card w3">
+            <div class="row" style="gap:8px;margin-bottom:4px"><Icon name={s.icon} /><h3 style="margin:0;font-size:17px">{s.title}</h3></div>
+            <p class="small muted">{s.desc}</p>
+            <ol style="list-style:none;padding:0;margin:0 0 12px">
+              {s.list.slice(0, 5).map((r) => (
+                <li class="row between small" style="padding:6px 0;border-bottom:1px solid var(--border)">
+                  <span class="row" style="gap:8px"><span class:list={['rank', r.rank <= 3 && `rank--${r.rank}`]} style="width:24px;height:24px;font-size:12px">{r.rank}</span><a href={`/brands/${r.slug}/`}>{bySlug(r.slug)?.nameZh}</a></span>
+                  <span class="num strong">{s.fmt(r.value)}</span>
+                </li>
+              ))}
+            </ol>
+            <a class="sec-link" href={`/rankings/${s.key}/`}>查看完整榜单<Icon name="arrow-right" size={14} /></a>
+          </div>
+        ))}
+        <div class="card w12 card--flat">
+          <div class="row" style="gap:8px"><Icon name="activity" /><h3 style="margin:0;font-size:17px">稳定性机场排行</h3><span class="tag tag--warn">样本积累中</span></div>
+          <p class="small muted" style="margin:8px 0 0">稳定性排行要求至少 14 天连续可用性观测记录。目前收录的节点延迟资料均为单一时段截图，不足以判断长期稳定性，因此该榜单暂不发布排名。<a href="/rankings/stability/">查看评估标准</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13–14 套餐价格对比与流量成本 -->
+  <section class="section" aria-labelledby="price-h">
+    <div class="wrap grid">
+      <div class="span-6">
+        <SectionHead id="price-h" idx="05" eyebrow="Package Price Comparison" title="入门套餐价格对比" desc="各品牌最便宜的常规周期套餐实际月付价格（不含限时活动价与优惠码折扣）。" href="/compare/" linkText="套餐对比" level={2} />
+        <div class="bars" role="list">
+          {entry.map((x) => (
+            <div class="bar" role="listitem">
+              <a href={`/brands/${x.a.slug}/`} class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{x.a.nameZh}</a>
+              <div class="bar-track"><div class="bar-fill" style={`width:${(x.p!.priceMonthly! / maxEntry) * 100}%`}></div></div>
+              <span class="v">{yuan(x.p!.priceMonthly)}<span class="cell-sub">{gb(x.p!.trafficGB)}</span></span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="span-6">
+        <SectionHead id="cost-h" idx="06" eyebrow="Traffic Cost Intelligence" title="每 GB 流量成本（前 10）" desc="常规套餐每 GB 月度成本中位数 = 月度等效价格 ÷ 每月流量；数值越低，单位流量越便宜。" href="/tools/#cost-per-gb" linkText="成本计算器" level={2} />
+        <div class="bars" role="list">
+          {costRows.map((r) => (
+            <div class="bar" role="listitem">
+              <a href={`/brands/${r.slug}/`} class="small">{bySlug(r.slug)?.nameZh}</a>
+              <div class="bar-track"><div class="bar-fill bar-fill--gold" style={`width:${(r.value / maxCost) * 100}%`}></div></div>
+              <span class="v">¥{r.value.toFixed(3)}</span>
+            </div>
+          ))}
+        </div>
+        <p class="small muted" style="margin-top:12px">成本仅反映品牌公开标价与标称流量，未计入优惠码、倍率差异与实际可用性。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15–19 网络研究档案 -->
+  <section class="section section--alt" aria-labelledby="net-h">
+    <div class="wrap">
+      <SectionHead id="net-h" idx="07" eyebrow="Network Performance Archive" title="网络性能研究档案" desc="区分来源整理测试资料：站长测速与节点延迟记录来自项目负责人提供的测试；品牌方提供的测速单独标注，不参与评分。" href="/speedtests/" linkText="全部测速档案" />
+      <div class="bento">
+        <div class="card w8">
+          <h3>节点延迟观察（客户端延迟截图整理）</h3>
+          <div class="table-wrap" style="box-shadow:none">
+            <table class="data">
+              <thead><tr><th>品牌</th><th>测试时段</th><th class="r">响应率</th><th class="r">平均延迟</th><th class="r">最低 / 最高</th></tr></thead>
+              <tbody>
+                {latencyTests.map((t) => (
+                  <tr>
+                    <td><a href={`/brands/${t.brand}/#tests`}>{bySlug(t.brand)?.nameZh}</a></td>
+                    <td><span class="small">{t.dateText}</span>{t.peakHour && <span class="tag tag--gold" style="margin-left:6px">晚高峰</span>}</td>
+                    <td class="r">{t.responseRate != null ? `${t.responseRate}%` : '—'}</td>
+                    <td class="r strong">{t.avgMs != null ? `${t.avgMs} ms` : '—'}</td>
+                    <td class="r">{t.minMs ?? '—'} / {t.maxMs ?? '—'} ms</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="small muted" style="margin:10px 0 0">各品牌测试时段不同（晚高峰、凌晨、午间等），延迟数值不能直接横向比较；延迟不等于下载速度，也不代表长期在线率。</p>
+        </div>
+        <div class="card">
+          <h3><Icon name="moon" size={17} class="inline" /> 晚高峰观察</h3>
+          <p class="small">目前有 {peak.length} 条节点延迟记录与 {speedtests.filter((t) => t.peakHour).length} 条测速记录处于晚高峰（20:00–23:00）时段。</p>
+          <ul class="small" style="padding-left:1.2em;margin:0">
+            {peak.map((t) => <li>{bySlug(t.brand)?.nameZh}：{t.dateText}，平均延迟 {t.avgMs} ms</li>)}
+            {speedtests.filter((t) => t.peakHour).map((t) => <li>{bySlug(t.brand)?.nameZh}（{t.isp ?? '运营商未知'} · {t.node}）：下载 {t.downloadMbps} Mbps</li>)}
+          </ul>
+        </div>
+        <div class="card w6">
+          <h3><Icon name="globe" size={17} class="inline" /> 全球节点覆盖</h3>
+          <p class="small muted">各地区被多少个品牌覆盖（品牌资料口径）：</p>
+          <div class="tags">{regions.map(([r, n]) => <span class="tag">{r} <b class="num">{n}</b></span>)}</div>
+        </div>
+        <div class="card w3">
+          <h3><Icon name="fingerprint" size={17} class="inline" /> IP 质量研究</h3>
+          <p class="small">{ipDeclared} 个品牌在资料中声明了 IP 属性（如原生或住宅 IP）。IP 质量维度需至少 5 个出口 IP 检测样本，目前均为待评估。</p>
+        </div>
+        <div class="card w3">
+          <h3><Icon name="monitor-smartphone" size={17} class="inline" /> 客户端兼容性</h3>
+          <p class="small">{clashCount} 个品牌标注可导入 Clash 等客户端，其中 {viaSupport} 个需联系客服获取订阅链接。实际导入测试待完成。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 20 使用场景 -->
+  <section class="section" aria-labelledby="scene-h">
+    <div class="wrap">
+      <SectionHead id="scene-h" idx="08" eyebrow="Usage Scenario Guide" title="按使用场景选择机场" desc="点击场景会在排行榜中应用对应的真实资料筛选条件。" />
+      <div class="bento">
+        {SCENARIOS.map((s) => (
+          <a class="card card-link card--flat" href={s.href}>
+            <div class="row" style="gap:8px;margin-bottom:6px"><Icon name={s.icon} /><h3 style="margin:0;font-size:17px">{s.title}</h3></div>
+            <p class="small muted" style="margin:0">{s.text}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 21–22 品牌资料库与新收录 -->
+  <section class="section section--alt" aria-labelledby="db-h">
+    <div class="wrap">
+      <SectionHead id="db-h" idx="09" eyebrow="Airport Brand Database" title="机场品牌资料库" desc={`共收录 ${airports.length} 个机场品牌，首批资料于 ${dateZh(meta.lastDataUpdate)} 收录。每个品牌均有独立研究档案，标注资料来源与核实状态。`} href="/brands/" linkText="进入品牌资料库" />
+      <div class="tags" style="gap:10px">
+        {ordered.map((a) => <a class="brand card card--flat" style="padding:8px 12px" href={`/brands/${a.slug}/`}><BrandMark name={a.nameZh} logo={a.logo} /><span>{a.nameZh}</span></a>)}
+      </div>
+    </div>
+  </section>
+
+  <!-- 23–25 月报、年度、风险 -->
+  <section class="section" aria-labelledby="archive-h">
+    <div class="wrap">
+      <SectionHead id="archive-h" idx="10" eyebrow="Research Archive" title="研究档案与风险观察" />
+      <div class="bento">
+        <a class="card card-link" href="/monthly-reports/">
+          <div class="row" style="gap:8px"><Icon name="newspaper" /><h3 style="margin:0">月度研究报告</h3></div>
+          <p class="small" style="margin-top:8px">{reports.length ? `已发布 ${reports.length} 期月度报告。` : '首期《2026年12月机场推荐与排行榜研究报告》将在 12 月结束后，基于月末真实数据快照撰写发布，不提前生成。'}</p>
+        </a>
+        <a class="card card-link" href="/2026/">
+          <div class="row" style="gap:8px"><Icon name="archive" /><h3 style="margin:0">年度推荐归档</h3></div>
+          <p class="small" style="margin-top:8px">2026 年度机场推荐研究页面汇总本年度品牌资料、专项排行与选购方法。后续年度页面将在拥有对应年度的真实内容后发布，历史年度页面保留不覆盖。</p>
+        </a>
+        <a class="card card-link" href="/risk-watch/">
+          <div class="row" style="gap:8px"><Icon name="triangle-alert" /><h3 style="margin:0">机场风险观察</h3></div>
+          <p class="small" style="margin-top:8px">{risks.length ? `已记录 ${risks.length} 条风险事件。` : '目前没有经过核实的风险事件记录。'}风险记录必须包含事件时间、信息来源与核实状态，未经证实的投诉不会被写成结论。</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 26–27 工具与方法 -->
+  <section class="section section--alt" aria-labelledby="tools-h">
+    <div class="wrap grid">
+      <div class="span-6">
+        <SectionHead id="tools-h" idx="11" eyebrow="Consumer Decision Tools" title="消费决策工具" desc="所有计算均在浏览器本地完成，不上传任何输入数据。" href="/tools/" linkText="打开工具中心" />
+        <div class="bento">
+          {TOOLS.map(([t, h]) => <a class="card card-link card--flat w6" style="padding:12px 14px" href={`/tools/${h}`}><span class="row" style="gap:8px"><Icon name="calculator" size={16} /><span class="small strong">{t}</span></span></a>)}
+        </div>
+      </div>
+      <div class="span-6">
+        <SectionHead id="method-h" idx="12" eyebrow="Ranking Methodology" title="排名评估方法" desc={`Airport Rank Score ${METHOD_VERSION}：八个维度，每项均有最低样本标准。`} href="/methodology/" linkText="完整评估方法" />
+        <div class="bars">
+          {DIMENSIONS.map((d: any) => (
+            <div class="bar"><span class="small">{d.label}</span><div class="bar-track"><div class="bar-fill" style={`width:${d.weight * 4}%`}></div></div><span class="v">{d.weight}%</span></div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13 原创研究中心：20 篇研究全部在 HTML 中直接输出，不分页、不轮播、不异步加载 -->
+  <section class="section" aria-labelledby="articles-h">
+    <div class="wrap">
+      <SectionHead id="articles-h" idx="13" eyebrow="Airport Ranking Original Research Center" title="机场排行 · 原创研究中心" desc="机场排行原创研究中心围绕2026机场推荐、机场排名、机场排行榜及网络服务消费决策展开，通过网络稳定性、节点质量、线路协议、套餐成本、订阅机制与实际使用场景等多个维度，帮助读者建立更加全面的机场选择标准，了解不同机场的优势、限制及适用人群。" href="/articles/" linkText="全部文章" />
+      <div class="research-grid">
+        {articles.map((p) => <ArticleCard {...card(p)} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- 29 FAQ -->
+  <section class="section section--alt" aria-labelledby="faq-h">
+    <div class="wrap grid">
+      <div class="span-4">
+        <SectionHead id="faq-h" idx="14" eyebrow="Airport FAQ" title="机场推荐常见问题" desc="完整 20 条问答见知识与指南页面。" href="/guides/#faq" linkText="全部问答" />
+      </div>
+      <div class="span-8"><FaqList items={FAQ.slice(0, 8)} /></div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,167 @@
+---
+// 机场套餐对比：静态 HTML 给出全部品牌的关键字段对比表（可抓取）；客户端按 ?b= 参数生成 2–4 个品牌的对比视图。
+// 全部字段来自统一数据源 src/lib/data.ts；价格已核实，其余字段为品牌资料（待核实）。
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Icon from '../../components/Icon.astro';
+import { SITE } from '../../config/site';
+import { editorialOrder, rankOf, yuan, gb, perGB, entryPlan, monthlyPlans, outLink, VERIFY, dateZh, meta } from '../../lib/data';
+import { INDEXABLE } from '../../lib/routes';
+
+const list = editorialOrder();
+const monthly = monthlyPlans();
+const data = list.map((a) => {
+  const ep = entryPlan(a); const r = rankOf(a.slug); const link = outLink(a);
+  const tiers = monthly.filter((p) => p.slug === a.slug).sort((x, y) => x.price - y.price);
+  const c = a.coupons[0];
+  return {
+    slug: a.slug, name: a.nameZh,
+    link: link ? { href: link.href, rel: link.rel } : null,
+    rows: {
+      '最低实际月付': ep ? `${yuan(ep.price)}（${ep.pkg.name}）` : '暂无资料',
+      '月度流量': ep?.trafficGB != null ? `${gb(ep.trafficGB)}/月` : '暂无资料',
+      '全部套餐档位': tiers.length ? tiers.map((p) => `${p.plan} ${yuan(p.price)}/月 · ${gb(p.trafficGB) ?? '—'}`).join('；') : '暂无资料',
+      '年付价格': ep?.yearly != null ? `${yuan(ep.yearly)}/年（${ep.pkg.name}）` : '入门套餐无年付资料',
+      '年付折月价': ep?.yearlyMonthly != null ? `${yuan(ep.yearlyMonthly)}/月（年付总额 ÷ 12）` : '暂无资料',
+      '每 GB 成本': ep?.perGB != null ? `${perGB(ep.perGB)}（入门套餐月付价 ÷ 每月流量）` : '暂无资料',
+      '节点数量': String(a.nodeCountText ?? a.nodeCount ?? '暂无资料'),
+      '地区覆盖': a.regions.length ? `${a.regions.length} 个：${a.regions.join('、')}` : '暂无资料',
+      '线路类型': a.lineTypes.join('、') || '暂无资料',
+      '线路说明': (a.lineText ?? '暂无资料').replace(/\n/g, '；'),
+      '流量倍率': a.multiplier ?? '暂无资料',
+      '设备数量限制': a.deviceLimit ?? '暂无资料',
+      '第三方客户端支持': [a.clients.join('、'), a.thirdPartySubscription].filter(Boolean).join('；') || '暂无资料',
+      '可导入 Clash': a.clashImport ?? '暂无资料',
+      '协议': a.protocols.join('、') || '暂无资料',
+      '支付方式': a.paymentText ?? (a.payments.join('、') || '暂无资料'),
+      '优惠码': c?.code ? `${c.code}${c.discount ? `（${c.discount}）` : ''}${c.applies ? `，适用：${c.applies}` : ''}` : '暂无资料',
+      '退款政策': a.refundPolicy ?? '暂无资料',
+      '试用': a.trial ?? '暂无资料',
+      '测试记录': `${r?.speedtestCount ?? 0} 条站长测速`,
+      '综合评分': `${r?.score.status ?? '待评估'}（完整度 ${r?.score.completeness ?? 0}%）`,
+    } as Record<string, string>,
+  };
+});
+const fields = Object.keys(data[0]?.rows ?? {});
+const STATIC = ['最低实际月付', '月度流量', '年付价格', '年付折月价', '每 GB 成本', '节点数量', '线路类型', '流量倍率', '设备数量限制'];
+const n = list.length;
+const cnt = (f: (p: (typeof monthly)[number]) => boolean) => monthly.filter(f).length;
+const le20 = cnt((p) => p.price <= 20);
+const ge1000 = cnt((p) => (p.trafficGB ?? 0) >= 1000);
+
+const GUIDES = [
+  {
+    id: 'how-to-choose', title: '2026机场套餐如何选择？',
+    body: [
+      '选择机场套餐时，最常见的误区是先看价格再想用途。更稳妥的顺序是先估算自己每月的真实流量：只用于 AI 对话、网页浏览和即时通讯，每月几十 GB 往往就够；经常观看高清视频，每天一小时 1080p 视频大约需要每月 50–90 GB；如果有 4K 影音、大文件下载或多人共享，则需要按每月数百 GB 规划。',
+      `确定流量区间后，再在本页选出 2–4 个品牌，对比同一流量档位的实际月付价格、线路类型与节点地区。本站收录的 ${n} 个品牌中，多数品牌的入门档位集中在每月 ¥19–¥30、100–200 GB，差异更多体现在线路说明、倍率规则、设备数量和第三方客户端的获取方式上。最后再看退款政策与付款方式：首次购买建议选择月付或最小档位，确认晚高峰表现后再考虑长周期，这比单纯追求最低标价更能避免浪费。`,
+    ],
+  },
+  {
+    id: 'monthly-vs-yearly', title: '月付机场与年付机场有什么区别？',
+    body: [
+      '月付与年付的差别不只是价格。月付的优势是灵活：服务质量下降、需求变化或品牌出现异常时，可以在下一个周期直接停止续费，损失最多是一个月的费用。年付通常能换来更低的折月价，在本页对比表中，「年付折月价」按「年付实际总额 ÷ 12」计算，可以直接与月付价格比较。',
+      '但年付意味着一次性预付全年费用，承担的是服务在未来十二个月内持续稳定的风险。机场属于变化较快的服务，节点调整、线路变更甚至停止运营都可能发生，而预付款能否退回取决于各品牌的退款政策。比较稳妥的做法是：先用月付试用至少一个完整周期，覆盖工作日晚高峰与周末；确认速度、稳定性和客服响应都符合预期后，再评估年付节省的金额是否值得承担预付风险。对于刚上线或资料较少的品牌，更应谨慎选择长周期。',
+    ],
+  },
+  {
+    id: 'value', title: '如何判断机场套餐的性价比？',
+    body: [
+      '判断性价比的第一个指标是每 GB 成本，计算公式是「套餐实际价格 ÷ 同一计费周期内可用流量」。例如月付 ¥20、每月 100 GB 的套餐，每 GB 成本为 ¥0.20；月付 ¥180、每月 1500 GB 的套餐，每 GB 成本为 ¥0.12。本页对比表的每 GB 成本统一按各品牌入门套餐的月付价格计算，并在字段中注明口径，避免与年付或其他档位混淆。',
+      '但每 GB 成本低只说明流量便宜，不等于体验更好。还需要一并核对三项因素：其一是流量倍率，若部分节点按 2x 或更高倍率扣减流量，实际可用量会明显少于标称值；其二是线路类型，IEPL/IPLC 专线与普通中转的定价逻辑不同；其三是设备数量与客户端限制，它们决定一个套餐能否满足家庭共享。只有在这些条件相近时，比较每 GB 成本才有意义。',
+    ],
+  },
+  {
+    id: '20-vs-100', title: '20元与100元机场套餐的主要差异',
+    body: [
+      `在本站整理的常规月付套餐中，月付 ¥20 及以下的档位共有 ${le20} 个，流量多在每月 100–150 GB；而 ¥100 左右的档位，流量通常提升到每月 600–800 GB。两者最直接的差异是流量规模，其次是单位成本：多数品牌的高档位每 GB 成本低于入门档位，买得越多，单价越低。`,
+      '但从现有品牌资料看，多数品牌并没有说明高档位会提供不同的节点或线路，¥100 的套餐并不一定带来更快的速度或更低的延迟，多出来的主要是流量额度；设备数量等其他条件是否随档位变化，需要逐个查看品牌详情。因此，如果每月实际用量只有几十 GB，购买 ¥100 档位只是在为用不完的流量付费；反之，如果经常下载或多人共用，入门档位很容易提前耗尽流量，升级档位反而更划算。选择时应以实际用量为准，而不是以价格高低判断套餐质量。',
+    ],
+  },
+  {
+    id: 'high-traffic', title: '大流量机场适合哪些用户？',
+    body: [
+      `大流量套餐通常指每月 500 GB 以上的档位，本站整理的常规月付套餐中，每月流量达到 1000 GB 及以上的共有 ${ge1000} 个。适合这类套餐的主要是三类用户：经常观看 4K 视频或直播的影音用户；需要下载大型软件、游戏、数据集或模型文件的开发与研究用户；以及家庭或小团队多人共享同一订阅的场景。`,
+      '选购大流量套餐时，需要额外关注几项条件。第一，确认流量是否按月重置，以及未用完的流量能否结转；第二，查看是否存在不同节点的倍率差异，高倍率节点会让大流量额度迅速缩水；第三，核对设备数量上限，多人共享时这一限制往往比流量更早成为瓶颈；第四，大流量档位单价较高，更适合先月付试用，确认晚高峰下载速度稳定后再考虑长周期。如果每月用量并不稳定，也可以考虑品牌提供的不限时流量包作为补充。',
+    ],
+  },
+  {
+    id: 'cheap-vs-quality', title: '机场价格便宜是否代表网络质量较差？',
+    body: [
+      '价格与网络质量之间并没有简单的对应关系。机场的成本主要来自线路、服务器带宽与运营维护，不同品牌在用户规模、线路采购方式和定价策略上差异很大：有的品牌用低价入门档位吸引新用户，有的品牌以较高的价格保证单节点负载，也有品牌价格不低但稳定性一般。因此，仅凭标价无法判断一家机场的实际表现。',
+      '更可靠的判断方式是看可验证的信息：线路类型是否明确，节点地区是否覆盖自己的常用需求，是否有不同时段的实际测速与延迟记录，以及退款政策和客服响应是否清晰。本站的价格资料已经核实，但节点、线路与服务说明仍来自品牌资料，综合评分需要在测试样本达标后才会给出。建议读者把低价套餐当作低成本试用的机会，在晚高峰实测数日后再决定是否长期使用，而不是把便宜直接等同于质量差或性价比高。',
+    ],
+  },
+];
+const jsonld = [
+  { '@type': 'ItemList', name: '2026机场套餐对比 · 收录品牌', numberOfItems: n, itemListElement: list.map((a, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE.url}/brands/${a.slug}/`, name: a.nameZh })) },
+];
+---
+<Base title={`机场套餐对比：2026机场价格对比与性价比比较（${n}家） | 机场排行`} description={`机场套餐对比工具：选择2至4个机场品牌，横向比较${n}家机场的最低月付、全部套餐档位、年付折月价、每GB成本、节点地区、线路类型、流量倍率、设备限制、客户端、支付方式与优惠码，价格资料已核实。`} path="/compare/" noindex={!INDEXABLE.compare} crumbs={[{ name: '套餐对比' }]} jsonld={jsonld}>
+  <PageHead eyebrow="2026 AIRPORT PLAN COMPARISON" title={`2026机场套餐对比｜${n}家机场价格、流量与线路比较`} lead={`不同机场的价格差异，往往不只体现在标价上。同样是每月 ¥20–¥25 的入门档位，有的品牌提供 100 GB，有的提供 200 GB；同样标注专线，不同品牌对 IEPL、IPLC 与中转线路的说明也各不相同。本页将 ${n} 家收录品牌的套餐资料放在同一口径下，便于逐项比较。`} meta={[{ icon: 'badge-check', text: `价格${VERIFY.prices.status}（${dateZh(VERIFY.prices.confirmedAt)}）` }, { icon: 'calendar', text: `资料更新 ${dateZh(meta.lastDataUpdate)}` }]}>
+    <div class="prose-sm" style="max-width:880px;margin-top:10px">
+      <p>选择套餐前，建议先明确自己的使用需求：只用于 AI 工具与日常浏览的用户，更应关注入门档位的价格与线路稳定性；经常观看高清视频或多人共享的用户，则需要优先比较月度流量、设备数量与流量倍率。需求不同，适合的套餐档位也不同。</p>
+      <p>本页支持选择 2–4 个品牌横向对比，字段涵盖全部套餐档位、年付价格与年付折月价、每 GB 成本、节点地区、线路类型以及支付方式与优惠码。月付与年付的取舍、线路类型的差异，可结合下方的选购说明一起阅读。价格资料已核实；节点、线路与服务说明来自品牌资料，仍待核实，对比结果只帮助理解差异，不代表推荐结论。</p>
+    </div>
+  </PageHead>
+  <section class="section" style="padding-top:28px">
+    <div class="wrap stack">
+      <form class="filter-panel" id="cmp-form" onsubmit="return false" aria-label="选择对比品牌">
+        <p class="small strong" style="margin:0 0 8px">选择对比品牌（2–4 个）</p>
+        <div class="tags" style="gap:10px">{list.map((a) => <label class="check tag" style="padding:4px 10px"><input type="checkbox" name="b" value={a.slug} />{a.nameZh}</label>)}</div>
+        <div class="filter-foot"><span id="cmp-count" aria-live="polite">请选择至少 2 个品牌</span><button class="btn btn--ghost btn--sm" type="button" id="cmp-clear"><Icon name="rotate-ccw" size={15} />清空</button></div>
+      </form>
+      <div id="cmp-out" hidden></div>
+      <h2 style="font-size:24px;margin-top:24px">全部品牌关键字段对照</h2>
+      <p class="small muted" style="margin:0">最低实际月付、月度流量、年付与每 GB 成本均取自同一入门套餐：每 GB 成本 = 月付价格 ÷ 每月流量；年付折月价 = 年付实际总额 ÷ 12。「访问官网」为推广链接，详见<a href="/disclosure/">商业关系披露</a>。</p>
+      <div class="table-wrap">
+        <table class="data" style="min-width:1320px">
+          <caption class="sr-only">{n} 家机场套餐关键字段对照</caption>
+          <thead><tr><th scope="col">品牌</th>{STATIC.map((f) => <th scope="col">{f}</th>)}<th scope="col" class="r">官网入口</th></tr></thead>
+          <tbody>{data.map((d) => <tr><td><a class="strong" href={`/brands/${d.slug}/`}>{d.name}</a></td>{STATIC.map((f) => <td class="small">{d.rows[f]}</td>)}<td class="r">{d.link ? <a class="btn btn--xs" href={d.link.href} rel={d.link.rel} target="_blank">访问官网<Icon name="arrow-up-right" size={12} /></a> : <span class="small muted">链接缺失</span>}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="cmp-guide-h">
+    <div class="wrap">
+      <h2 id="cmp-guide-h" class="sr-only">机场套餐选购说明</h2>
+      <div class="cmp-guides">
+        {GUIDES.map((g) => (
+          <article class="card cmp-guide" id={g.id} aria-labelledby={`${g.id}-h`}>
+            <h3 id={`${g.id}-h`}>{g.title}</h3>
+            {g.body.map((p) => <p>{p}</p>)}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script type="application/json" id="cmp-data" set:html={JSON.stringify({ data, fields }).replace(/</g, '\\u003c')} />
+  <script>
+    const { data, fields } = JSON.parse(document.getElementById('cmp-data')!.textContent!);
+    const form = document.getElementById('cmp-form') as HTMLFormElement;
+    const out = document.getElementById('cmp-out')!;
+    const count = document.getElementById('cmp-count')!;
+    const boxes = [...form.querySelectorAll<HTMLInputElement>('input[name=b]')];
+    const esc = (s: string) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+    const linkCell = (d: any) => d.link && /^https:\/\//.test(d.link.href)
+      ? `<a class="btn btn--xs" href="${esc(d.link.href)}" rel="${esc(d.link.rel)}" target="_blank">访问官网 ↗</a>`
+      : '<span class="small muted">链接缺失</span>';
+    function render() {
+      const sel = boxes.filter((b) => b.checked).map((b) => b.value);
+      boxes.forEach((b) => (b.disabled = !b.checked && sel.length >= 4));
+      count.textContent = sel.length < 2 ? `已选 ${sel.length} 个，请选择至少 2 个品牌` : `正在对比 ${sel.length} 个品牌`;
+      history.replaceState(null, '', sel.length ? `?b=${sel.join(',')}` : location.pathname);
+      if (sel.length < 2) { out.hidden = true; return; }
+      const items = sel.map((s) => data.find((d: any) => d.slug === s)).filter(Boolean);
+      out.hidden = false;
+      out.innerHTML = `<div class="table-wrap"><table class="data cmp-table"><caption class="sr-only">多品牌对比</caption><thead><tr><th>字段</th>${items.map((d: any) => `<th><a href="/brands/${d.slug}/">${esc(d.name)}</a></th>`).join('')}</tr></thead><tbody>${fields.map((f: string) => `<tr><th scope="row" class="small">${esc(f)}</th>${items.map((d: any) => `<td class="small">${esc(d.rows[f])}</td>`).join('')}</tr>`).join('')}<tr><th scope="row" class="small">官网入口</th>${items.map((d: any) => `<td>${linkCell(d)}</td>`).join('')}</tr></tbody></table></div>`;
+    }
+    const pre = new URLSearchParams(location.search).get('b')?.split(',').slice(0, 4) ?? [];
+    boxes.forEach((b) => { b.checked = pre.includes(b.value); b.addEventListener('change', render); });
+    document.getElementById('cmp-clear')!.addEventListener('click', () => { boxes.forEach((b) => (b.checked = false)); render(); });
+    render();
+  </script>
+</Base>

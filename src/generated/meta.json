@@ -1,0 +1,15 @@
+{
+  "methodVersion": "ARS-1.0",
+  "counts": {
+    "airports": 20,
+    "packages": 150,
+    "speedtests": 7,
+    "latencyTests": 6,
+    "brandSpeedtests": 9,
+    "risks": 0,
+    "reports": 0,
+    "scored": 0,
+    "snapshots": 0
+  },
+  "lastDataUpdate": "2026-12-07"
+}

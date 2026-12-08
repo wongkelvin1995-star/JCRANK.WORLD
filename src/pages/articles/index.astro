@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { allPosts, card, postUrl } from '../../lib/content';
+import { SITE } from '../../config/site';
+const posts = await allPosts();
+const jsonld = [{
+  '@type': 'ItemList', name: '机场排行原创研究', numberOfItems: posts.length,
+  itemListElement: posts.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE.url}${postUrl(p)}`, name: p.e.data.title })),
+}];
+---
+<Base title="机场排行原创研究中心：20篇机场推荐与机场排名研究 | 机场排行" description="机场排行原创研究中心收录20篇研究文章，涵盖2026机场推荐、机场排名方法、稳定性与测速、价格与流量成本、节点线路协议、IP质量、AI工具与流媒体需求，以及新手与长期使用的选择方法。" path="/articles/" crumbs={[{ name: '原创研究' }]} jsonld={jsonld}>
+  <PageHead eyebrow="Airport Ranking Original Research Center" title="机场排行 · 原创研究中心" lead="原创研究围绕2026机场推荐、机场排名与机场排行榜展开，从网络稳定性、节点与线路、协议与客户端、套餐成本、订阅周期和使用场景等维度解释选择方法。文章以一般知识分析为主；引用本站品牌资料时会注明来源与核实状态。" meta={[{ icon: 'file-text', text: `共 ${posts.length} 篇研究` }]} />
+  <section class="section" style="padding-top:28px">
+    <div class="wrap research-grid">{posts.map((p) => <ArticleCard {...card(p)} headingLevel="h2" />)}</div>
+  </section>
+</Base>

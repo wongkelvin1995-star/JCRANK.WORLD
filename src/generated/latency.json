@@ -1,0 +1,332 @@
+[
+  {
+    "brand": "lingdongyun",
+    "dateText": "2026-11-29，北京时间 20:00–21:00（中国测试）",
+    "date": "2026-11-29",
+    "period": "晚间网络核心高峰期（黄金拥堵档）",
+    "source": "站长提供",
+    "peakHour": true,
+    "nodes": "60 个，覆盖 5 个地区，全部响应、零超时（100%）",
+    "responseRate": 100,
+    "avgMs": 41.8,
+    "minMs": 10,
+    "maxMs": 103,
+    "regions": [
+      {
+        "region": "新加坡",
+        "count": 10,
+        "responded": null,
+        "avgMs": 11.7,
+        "range": "10–18"
+      },
+      {
+        "region": "香港",
+        "count": 20,
+        "responded": null,
+        "avgMs": 27.1,
+        "range": "26–29"
+      },
+      {
+        "region": "台湾",
+        "count": 10,
+        "responded": null,
+        "avgMs": 36.6,
+        "range": "34–39"
+      },
+      {
+        "region": "日本",
+        "count": 10,
+        "responded": null,
+        "avgMs": 48.8,
+        "range": "46–52"
+      },
+      {
+        "region": "美国",
+        "count": 10,
+        "responded": null,
+        "avgMs": 99.5,
+        "range": "96–103"
+      }
+    ],
+    "note": "数据为客户端节点延迟（ms），平均延迟只统计有读数的节点，不含超时；延迟不等于下载速度，也不代表长期在线率",
+    "images": [
+      "/images/speedtests/lingdongyun/latency.webp"
+    ],
+    "sourceFile": "data/airports/推荐机场资料库_20家_2026-12-07.md"
+  },
+  {
+    "brand": "muguang",
+    "dateText": "2026-11-30 至 2026-12-02 之间，北京时间 01:00–02:00（中国测试）",
+    "date": "2026-11-30",
+    "period": "凌晨网络低峰期 / 深度低峰期",
+    "source": "站长提供",
+    "peakHour": false,
+    "nodes": "60 个，全部有效响应（100%）",
+    "responseRate": 100,
+    "avgMs": 71.8,
+    "minMs": 42,
+    "maxMs": 110,
+    "regions": [
+      {
+        "region": "日本",
+        "count": 10,
+        "responded": null,
+        "avgMs": 44.5,
+        "range": "42–50"
+      },
+      {
+        "region": "台湾",
+        "count": 10,
+        "responded": null,
+        "avgMs": 61.2,
+        "range": "59–63"
+      },
+      {
+        "region": "香港",
+        "count": 20,
+        "responded": null,
+        "avgMs": 70.8,
+        "range": "68–87"
+      },
+      {
+        "region": "新加坡",
+        "count": 10,
+        "responded": null,
+        "avgMs": 80.4,
+        "range": "77–85"
+      },
+      {
+        "region": "美国",
+        "count": 10,
+        "responded": null,
+        "avgMs": 103.1,
+        "range": "97–110"
+      }
+    ],
+    "note": "数据为客户端节点延迟（ms），平均延迟只统计有读数的节点，不含超时；延迟不等于下载速度，也不代表长期在线率",
+    "images": [
+      "/images/speedtests/muguang/latency.webp"
+    ],
+    "sourceFile": "data/airports/推荐机场资料库_20家_2026-12-07.md"
+  },
+  {
+    "brand": "feimaoyun",
+    "dateText": "2026-11-30 至 2026-12-02 之间，北京时间 11:00–12:00（中国测试）",
+    "date": "2026-11-30",
+    "period": "午前网络活跃期 / 午间网络高峰期",
+    "source": "站长提供",
+    "peakHour": false,
+    "nodes": "本次测试套餐列表共 19 个，响应 18 个，超时 1 个（日本高级-IEPL03），响应率 94.7%",
+    "responseRate": 94.7,
+    "avgMs": 73.1,
+    "minMs": 43,
+    "maxMs": 102,
+    "regions": [
+      {
+        "region": "日本",
+        "count": 5,
+        "responded": 4,
+        "avgMs": 44,
+        "range": "43–46"
+      },
+      {
+        "region": "台湾",
+        "count": 3,
+        "responded": 3,
+        "avgMs": 57.3,
+        "range": "57–58"
+      },
+      {
+        "region": "香港",
+        "count": 1,
+        "responded": 1,
+        "avgMs": 70,
+        "range": null
+      },
+      {
+        "region": "新加坡",
+        "count": 5,
+        "responded": 5,
+        "avgMs": 79.6,
+        "range": "77–81"
+      },
+      {
+        "region": "美国",
+        "count": 5,
+        "responded": 5,
+        "avgMs": 99.8,
+        "range": "98–102"
+      }
+    ],
+    "note": "数据为客户端节点延迟（ms），平均延迟只统计有读数的节点，不含超时；延迟不等于下载速度，也不代表长期在线率",
+    "images": [
+      "/images/speedtests/feimaoyun/latency.webp"
+    ],
+    "sourceFile": "data/airports/推荐机场资料库_20家_2026-12-07.md"
+  },
+  {
+    "brand": "yinxingren",
+    "dateText": "2026-11-30 至 2026-12-02 之间，北京时间 07:00–08:00（中国测试）",
+    "date": "2026-11-30",
+    "period": "早间网络上升期 / 早间通勤高峰期",
+    "source": "站长提供",
+    "peakHour": false,
+    "nodes": "60 个，响应 57 个，超时 3 个（日本04、日本05、新加坡08），响应率 95.0%",
+    "responseRate": 95,
+    "avgMs": 74,
+    "minMs": 53,
+    "maxMs": 114,
+    "regions": [
+      {
+        "region": "日本",
+        "count": 10,
+        "responded": 8,
+        "avgMs": 54.1,
+        "range": "53–55"
+      },
+      {
+        "region": "香港",
+        "count": 20,
+        "responded": 20,
+        "avgMs": 66,
+        "range": "65–68"
+      },
+      {
+        "region": "台湾",
+        "count": 10,
+        "responded": 10,
+        "avgMs": 70.1,
+        "range": "67–78"
+      },
+      {
+        "region": "新加坡",
+        "count": 10,
+        "responded": 9,
+        "avgMs": 73.4,
+        "range": "72–75"
+      },
+      {
+        "region": "美国",
+        "count": 10,
+        "responded": 10,
+        "avgMs": 110.6,
+        "range": "109–114"
+      }
+    ],
+    "note": "数据为客户端节点延迟（ms），平均延迟只统计有读数的节点，不含超时；延迟不等于下载速度，也不代表长期在线率",
+    "images": [
+      "/images/speedtests/yinxingren/latency.webp"
+    ],
+    "sourceFile": "data/airports/推荐机场资料库_20家_2026-12-07.md"
+  },
+  {
+    "brand": "tiziyun",
+    "dateText": "2026-11-30 至 2026-12-02 之间，北京时间 14:00–15:00（中国测试）",
+    "date": "2026-11-30",
+    "period": "下午办公网络平稳期 / 下午网络活跃期",
+    "source": "站长提供",
+    "peakHour": false,
+    "nodes": "截图中可识别 49 个（新加坡01、06 未展示，不计入），响应 48 个，超时 1 个（日本01），响应率 98.0%",
+    "responseRate": 98,
+    "avgMs": 81.8,
+    "minMs": 57,
+    "maxMs": 207,
+    "regions": [
+      {
+        "region": "台湾",
+        "count": 10,
+        "responded": 10,
+        "avgMs": 60.1,
+        "range": "57–66"
+      },
+      {
+        "region": "新加坡",
+        "count": 8,
+        "responded": 8,
+        "avgMs": 78.9,
+        "range": "75–82"
+      },
+      {
+        "region": "香港",
+        "count": 20,
+        "responded": 20,
+        "avgMs": 84.8,
+        "range": "68–207"
+      },
+      {
+        "region": "美国",
+        "count": 10,
+        "responded": 10,
+        "avgMs": 100,
+        "range": "97–105"
+      },
+      {
+        "region": "日本",
+        "count": 1,
+        "responded": 0,
+        "avgMs": null,
+        "range": null
+      }
+    ],
+    "note": "数据为客户端节点延迟（ms），平均延迟只统计有读数的节点，不含超时；延迟不等于下载速度，也不代表长期在线率",
+    "images": [
+      "/images/speedtests/tiziyun/latency.webp"
+    ],
+    "sourceFile": "data/airports/推荐机场资料库_20家_2026-12-07.md"
+  },
+  {
+    "brand": "flyv",
+    "dateText": "2026-11-30 至 2026-12-02 之间，北京时间 17:00–18:00（中国测试）",
+    "date": "2026-11-30",
+    "period": "傍晚网络预高峰期 / 晚间网络高峰启动期",
+    "source": "站长提供",
+    "peakHour": false,
+    "nodes": "60 个，响应 59 个，超时 1 个（美国04），响应率 98.3%",
+    "responseRate": 98.3,
+    "avgMs": 39.6,
+    "minMs": 9,
+    "maxMs": 104,
+    "regions": [
+      {
+        "region": "新加坡",
+        "count": 10,
+        "responded": 10,
+        "avgMs": 11.3,
+        "range": "9–15"
+      },
+      {
+        "region": "香港",
+        "count": 20,
+        "responded": 20,
+        "avgMs": 25.4,
+        "range": "23–34"
+      },
+      {
+        "region": "台湾",
+        "count": 10,
+        "responded": 10,
+        "avgMs": 35.3,
+        "range": "31–38"
+      },
+      {
+        "region": "日本",
+        "count": 10,
+        "responded": 10,
+        "avgMs": 46.8,
+        "range": "45–52"
+      },
+      {
+        "region": "美国",
+        "count": 10,
+        "responded": 9,
+        "avgMs": 99.7,
+        "range": "97–104"
+      }
+    ],
+    "note": "数据为客户端节点延迟（ms），平均延迟只统计有读数的节点，不含超时；延迟不等于下载速度，也不代表长期在线率",
+    "images": [
+      "/images/speedtests/flyv/latency.webp"
+    ],
+    "sourceFile": "data/airports/推荐机场资料库_20家_2026-12-07.md"
+  }
+]

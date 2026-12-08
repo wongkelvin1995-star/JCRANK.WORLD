@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Icon from '../../components/Icon.astro';
+import { reports, history, METHOD_VERSION } from '../../lib/data';
+import { INDEXABLE } from '../../lib/routes';
+const list = [...reports].sort((a, b) => b.slug.localeCompare(a.slug));
+---
+<Base title="机场月度报告：机场推荐与排行榜月度研究档案 | 机场排行" description="机场月度研究报告档案，记录每月品牌收录、套餐价格、优惠活动、节点资料、网络性能、综合排名与风险信息的变化，每期附真实数据快照与排名规则版本。" path="/monthly-reports/" noindex={!INDEXABLE.monthlyReports} crumbs={[{ name: '月度报告' }]}>
+  <PageHead eyebrow="Monthly Research Archive" title="机场月度研究报告" lead="每期月度报告基于当月最后一天生成的真实数据快照撰写，记录品牌收录、价格、优惠、节点、网络表现、排名与风险信息的变化，并注明统计日期与排名规则版本。" meta={[{ icon: 'archive', text: `已保存数据快照 ${history.length} 期` }, { icon: 'scale', text: `当前规则 ${METHOD_VERSION}` }]} />
+  <section class="section" style="padding-top:28px">
+    <div class="wrap stack">
+      {list.length ? list.map((r) => (
+        <a class="card card-link" href={`/monthly-reports/${r.slug}/`}><span class="tag tag--gold">{r.period}</span><h2 style="font-size:20px;margin:8px 0">{r.title}</h2><p class="small muted" style="margin:0">{r.description}</p></a>
+      )) : (
+        <div class="card card--flat">
+          <div class="row" style="gap:8px"><Icon name="calendar" /><h2 style="font-size:20px;margin:0">首期报告计划</h2></div>
+          <p style="margin-top:10px">首期《2026年12月机场推荐与排行榜研究报告》将在 2026 年 12 月结束后，基于 12 月 31 日生成的真实数据快照撰写。目前首批品牌资料于 2026 年 12 月 7 日收录，月内的价格、优惠、节点与测试变化会持续记录。</p>
+          <p class="small muted" style="margin:0">月度报告不会在缺少实际研究资料时自动生成。报告发布后，本页会列出每期报告，并开放搜索引擎索引。</p>
+        </div>
+      )}
+    </div>
+  </section>
+</Base>

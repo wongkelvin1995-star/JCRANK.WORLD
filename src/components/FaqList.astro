@@ -1,0 +1,13 @@
+---
+// 常见问题列表：默认全部展开（读者可点击问题收起）
+interface Props { items: { q: string; a: string }[]; collapsed?: boolean }
+const { items, collapsed = false } = Astro.props;
+---
+<div class="faq">
+  {items.map((f) => (
+    <details open={!collapsed}>
+      <summary>{f.q}</summary>
+      <div class="answer">{f.a}</div>
+    </details>
+  ))}
+</div>

@@ -1,0 +1,146 @@
+---
+// 原创研究文章页面结构：面包屑 → 分类 → H1 → 作者与时间 → 研究导读 → 目录 → 正文（含对比表格、选择建议、研究结论）
+// → FAQ → 相关机场资料 → 相关研究 → 资料来源与商业关联披露 → 返回机场排行榜
+import Base from './Base.astro';
+import Icon from '../components/Icon.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import FaqList from '../components/FaqList.astro';
+import BrandMark from '../components/BrandMark.astro';
+import { SITE } from '../config/site';
+import { bySlug, cheapestCycle, yuan, gb } from '../lib/data';
+import type { Post } from '../lib/content';
+import { everyPost, postUrl, postNo, card } from '../lib/content';
+
+interface Props { post: Post; headings: { depth: number; slug: string; text: string }[] }
+const { post, headings } = Astro.props;
+const d = post.e.data;
+const path = postUrl(post);
+const isRisk = post.base === 'risk';
+const iso = (x: Date) => x.toISOString().slice(0, 10);
+const posts = await everyPost();
+const related = d.related.map((u) => posts.find((p) => postUrl(p) === u)).filter(Boolean).map((p) => card(p!));
+const brands = d.brands.map((s) => bySlug(s)).filter(Boolean) as any[];
+const toc = [
+  ...headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text })),
+  { slug: 'faq', text: '常见问题' },
+  ...(brands.length ? [{ slug: 'related-brands', text: '相关机场资料' }] : []),
+  { slug: 'related-research', text: '相关研究' },
+  { slug: 'sources', text: '资料来源与披露' },
+];
+const pageUrl = `${SITE.url}${path}`;
+const jsonld = [
+  {
+    '@type': 'Article', '@id': `${pageUrl}#article`, headline: d.title, description: d.description,
+    datePublished: iso(d.publishedAt), dateModified: iso(d.updatedAt), inLanguage: 'zh-CN',
+    keywords: [d.keyword, ...d.keywords].join(','), articleSection: d.category,
+    image: new URL(SITE.ogImage, SITE.url).href,
+    author: { '@type': 'Person', name: SITE.author.name, url: `${SITE.url}/about/` },
+    publisher: { '@id': `${SITE.url}/#org` }, mainEntityOfPage: pageUrl, isPartOf: { '@id': `${SITE.url}/#website` },
+  },
+  {
+    '@type': 'FAQPage', '@id': `${pageUrl}#faq`,
+    mainEntity: d.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<Base title={`${d.seoTitle ?? d.title} | 机场排行`} description={d.description} path={path} ogType="article" published={iso(d.publishedAt)} modified={iso(d.updatedAt)} crumbs={isRisk ? [{ name: '风险观察', href: '/risk-watch/' }, { name: d.title }] : [{ name: '原创研究', href: '/articles/' }, { name: d.title }]} jsonld={jsonld}>
+  <header class="page-head">
+    <div class="wrap" style="max-width:1100px">
+      <div class="row" style="gap:10px;flex-wrap:wrap">
+        <span class="research-card__no">{isRisk ? '风险研究' : '研究'} {postNo(post)}</span>
+        <span class="tag tag--gold">{d.category}</span>
+      </div>
+      <h1 class="serif article-title">{d.title}</h1>
+      <div class="meta-line">
+        <span><Icon name="users" size={14} />作者：{SITE.author.name}（机场排行编辑）</span>
+        <span><Icon name="calendar" size={14} />发布：<time datetime={iso(d.publishedAt)}>{iso(d.publishedAt)}</time></span>
+        <span><Icon name="history" size={14} />最后更新：<time datetime={iso(d.updatedAt)}>{iso(d.updatedAt)}</time></span>
+        <span><Icon name="file-text" size={14} />资料性质：{d.sourceType}</span>
+      </div>
+      <div class="article-summary">
+        <span class="article-summary__label">研究导读</span>
+        <p>{d.summary}</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap grid section" style="max-width:1100px;padding-top:32px">
+    <aside class="span-3 side">
+      <nav class="toc" aria-label="文章目录"><p class="small strong" style="margin:0 0 8px">文章目录</p><ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol></nav>
+    </aside>
+    <div class="span-9" style="min-width:0">
+      <article class="prose"><slot /></article>
+
+      <section class="article-block" id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title" class="article-block__title">常见问题</h2>
+        <FaqList items={d.faq} />
+      </section>
+
+      {brands.length > 0 && (
+        <section class="article-block" id="related-brands" aria-labelledby="rb-title">
+          <h2 id="rb-title" class="article-block__title">相关机场资料</h2>
+          <p class="small muted">以下资料来自项目负责人提供的品牌资料库，标注「待核实」的字段尚未经本站独立验证；本站与这些品牌存在推广合作关系。</p>
+          <div class="article-brands">
+            {brands.map((a) => {
+              const c = cheapestCycle(a);
+              return (
+                <a class="card card--flat card-link article-brand" href={`/brands/${a.slug}/`}>
+                  <BrandMark name={a.nameZh} logo={a.logo} />
+                  <span style="min-width:0">
+                    <b>{a.nameZh}</b>
+                    <span class="small muted" style="display:block">{c ? `最低月付 ${yuan(c.priceMonthly)} · ${gb(c.trafficGB)}` : '套餐资料待补充'} · {a.lineTypes.slice(0, 2).join(' / ')}</span>
+                  </span>
+                </a>
+              );
+            })}
+          </div>
+          <p class="small" style="margin-top:12px">
+            <a href="/rankings/">在机场排行榜中比较</a>
+            {brands.length >= 2 && <> · <a href={`/compare/?b=${brands.slice(0, 4).map((a) => a.slug).join(',')}`}>对比以上品牌的套餐</a></>}
+          </p>
+        </section>
+      )}
+
+      <section class="article-block" id="related-research" aria-labelledby="rr-title">
+        <h2 id="rr-title" class="article-block__title">相关研究</h2>
+        <div class="research-grid research-grid--2">{related.map((r) => <ArticleCard {...r} />)}</div>
+      </section>
+
+      <section class="article-block" id="sources" aria-labelledby="src-title">
+        <h2 id="src-title" class="article-block__title">资料来源与商业关联披露</h2>
+        <ul class="small article-sources">
+          <li>资料性质：{d.sourceType}。</li>
+          {d.dataNote && <li>站内资料：{d.dataNote}</li>}
+          {d.sources.map((s) => <li><a href={s.url} rel="nofollow noopener" target="_blank">{s.title}</a></li>)}
+          {isRisk ? (
+            <>
+              <li>风险档案：文中引用的历史事件来自 <a href="/risk-watch/#archive">机场风险观察档案</a>，均为公开资料研究记录，不是本站实测；每条记录的来源、检索日期与核实状态见档案详情。未经独立核实的内容不作“跑路”定性。</li>
+              <li>商业关联：本站收录的机场品牌均与本站存在推广合作关系。风险档案对商业推荐品牌与非商业推荐品牌采用相同的核实标准，不会因商业关系删除或弱化风险记录，也不会利用风险内容对其他品牌作无证据的负面宣传。详见 <a href="/disclosure/">商业关系披露</a>。</li>
+              <li>本文仅供消费决策与止损参考，不构成法律意见；涉及金额较大的争议，请咨询专业人士并保留证据。</li>
+            </>
+          ) : (
+            <>
+              <li>评分规则：本文涉及的排名口径均以 <a href="/methodology/">ARS-1.0 排名评估方法</a> 为准；数据不足的品牌显示「待评估」，不给出分数。</li>
+              <li>商业关联：本站收录的机场品牌均与本站存在推广合作关系，品牌详情页中的推广链接已标注并设置 sponsored 属性。编辑推荐顺序属于编辑选择，与综合评分相互独立。详见 <a href="/disclosure/">商业关系披露</a> 与 <a href="/editorial-policy/">编辑政策</a>。</li>
+              <li>本文仅供消费决策参考，不构成对任何服务质量的保证；使用网络服务请遵守所在地法律法规与服务条款。</li>
+            </>
+          )}
+        </ul>
+      </section>
+
+      <div class="article-back">
+        {isRisk ? (
+          <>
+            <a class="btn" href="/risk-watch/"><Icon name="arrow-left" size={16} />返回机场风险观察</a>
+            <a class="btn btn--ghost" href="/rankings/">查看机场排行榜</a>
+          </>
+        ) : (
+          <>
+            <a class="btn" href="/rankings/"><Icon name="arrow-left" size={16} />返回机场排行榜</a>
+            <a class="btn btn--ghost" href="/articles/">查看全部原创研究</a>
+          </>
+        )}
+      </div>
+    </div>
+  </div>
+</Base>

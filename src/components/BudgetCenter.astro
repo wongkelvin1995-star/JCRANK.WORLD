@@ -1,0 +1,90 @@
+---
+// 机场预算价格中心：按「套餐档位」而不是按品牌最低价分类，同一品牌的不同套餐可以出现在不同预算区间。
+// 全部数据来自统一数据源（src/lib/data.ts → data/airports/ 品牌资料）。
+import SectionHead from './SectionHead.astro';
+import PlanRows from './PlanRows.astro';
+import { monthlyPlans, yearlyPlans, VERIFY, dateZh, type PlanItem } from '../lib/data';
+
+const monthly = monthlyPlans();
+const byPrice = (a: PlanItem, b: PlanItem) => a.price - b.price || (a.perGB ?? 9) - (b.perGB ?? 9);
+const TIERS = [
+  { key: 'entry', name: '入门预算', range: '月付 ≤ ¥25', tip: '适合轻度浏览、AI 对话与标清视频。优先月付试用，并确认每月流量是否够用。', items: monthly.filter((p) => p.price <= 25).sort(byPrice) },
+  { key: 'main', name: '主流预算', range: '¥25 < 月付 ≤ ¥60', tip: '流量多在 200–500 GB/月，适合日常影音、多设备共享与稳定的 AI 使用。', items: monthly.filter((p) => p.price > 25 && p.price <= 60).sort(byPrice) },
+  { key: 'high', name: '高阶预算', range: '月付 > ¥60', tip: '每月 500 GB 以上的大流量档位，适合重度下载与家庭共享；更应关注长期稳定与预付风险。', items: monthly.filter((p) => p.price > 60).sort(byPrice) },
+];
+const byTraffic = (min: number) => monthly.filter((p) => (p.trafficGB ?? 0) >= min).sort((a, b) => (a.perGB ?? 9) - (b.perGB ?? 9) || a.price - b.price);
+const SPECIALS = [
+  { key: 'le20', name: '20元及以下', desc: '月付价格不超过 20 元的周期套餐，按价格排序。', items: monthly.filter((p) => p.price <= 20).sort(byPrice) },
+  { key: 'le25', name: '25元以内', desc: '月付价格不超过 25 元的周期套餐，按价格排序。', items: monthly.filter((p) => p.price <= 25).sort(byPrice) },
+  { key: 'le50', name: '50元以内', desc: '月付价格不超过 50 元的周期套餐，按价格排序。', items: monthly.filter((p) => p.price <= 50).sort(byPrice) },
+  { key: 'le100', name: '100元以内', desc: '月付价格不超过 100 元的周期套餐，按价格排序。', items: monthly.filter((p) => p.price <= 100).sort(byPrice) },
+  { key: 't300', name: '300GB/月以上', desc: '每月流量不少于 300 GB 的周期套餐，按每 GB 成本排序。', items: byTraffic(300) },
+  { key: 't500', name: '500GB/月以上', desc: '每月流量不少于 500 GB 的周期套餐，按每 GB 成本排序。', items: byTraffic(500) },
+  { key: 't1000', name: '1000GB/月以上', desc: '每月流量不少于 1000 GB 的周期套餐，按每 GB 成本排序。', items: byTraffic(1000) },
+  { key: 'yearly', name: '年付优惠套餐', desc: '周期套餐的年付价与年付小包，按年付折月价排序；年付折月价 = 年付实际总额 ÷ 12。', items: yearlyPlans().sort((a, b) => a.monthlyEq - b.monthlyEq) },
+];
+const nonEmpty = SPECIALS.filter((s) => s.items.length);
+---
+<div class="budget" id="budget">
+  <SectionHead
+    title="2026机场推荐 · 不同预算机场套餐选购指南"
+    desc={`按每个套餐档位的实际月付价格分类：同一品牌的不同套餐会分别出现在对应的预算区间。共整理 ${monthly.length} 个常规月付套餐与 ${SPECIALS.at(-1)!.items.length} 个年付方案；价格已由${VERIFY.prices.by}核实（${dateZh(VERIFY.prices.confirmedAt)}），不含限时活动价、优惠码折扣、不限时流量包与独享定制方案。`}
+  />
+
+  <div class="budget-tiers">
+    {TIERS.map((t) => (
+      <section class="budget-tier" aria-labelledby={`tier-${t.key}`}>
+        <header class="budget-tier__head">
+          <h3 id={`tier-${t.key}`}>{t.name}<span class="budget-tier__range">{t.range}</span></h3>
+          <span class="tag">{t.items.length} 个套餐</span>
+        </header>
+        <p class="small muted">{t.tip}</p>
+        {t.items.length
+          ? <PlanRows items={t.items} label={t.name} />
+          : <p class="small">本区间暂无符合条件的真实套餐，可查看<a href="#budget-specials">其他预算分类</a>。</p>}
+      </section>
+    ))}
+  </div>
+
+  <div class="budget-specials" id="budget-specials">
+    <h3>专项分类</h3>
+    <div class="budget-tabs" role="tablist" aria-label="专项预算与流量分类">
+      {SPECIALS.map((s, i) => (
+        <button type="button" role="tab" id={`tab-${s.key}`} aria-controls={`panel-${s.key}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="budget-tab">
+          {s.name}<span class="budget-tab__n">{s.items.length}</span>
+        </button>
+      ))}
+    </div>
+    {SPECIALS.map((s, i) => (
+      <div class="budget-panel" role="tabpanel" id={`panel-${s.key}`} aria-labelledby={`tab-${s.key}`} hidden={i !== 0}>
+        <p class="small muted">{s.desc}共 {s.items.length} 个套餐。</p>
+        {s.items.length
+          ? <PlanRows items={s.items} label={s.name} />
+          : <p class="small">该分类暂无真实套餐，可改看：{nonEmpty.map((o, k) => <>{k > 0 && '、'}{o.name}</>)}。</p>}
+      </div>
+    ))}
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.budget-tabs').forEach((list) => {
+    const tabs = [...list.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const select = (t: HTMLButtonElement, focus = false) => {
+      tabs.forEach((x) => {
+        const on = x === t;
+        x.setAttribute('aria-selected', String(on));
+        x.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(x.getAttribute('aria-controls')!);
+        if (panel) panel.hidden = !on;
+      });
+      if (focus) t.focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (d) { e.preventDefault(); select(tabs[(i + d + tabs.length) % tabs.length], true); }
+      });
+    });
+  });
+</script>

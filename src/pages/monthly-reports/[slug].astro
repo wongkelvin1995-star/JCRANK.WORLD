@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import { reports } from '../../lib/data';
+import { SITE } from '../../config/site';
+export function getStaticPaths() {
+  return reports.map((r) => ({ params: { slug: r.slug }, props: { r } }));
+}
+const { r } = Astro.props as { r: any };
+const jsonld = [{ '@type': 'Article', headline: r.title, datePublished: r.publishedAt, dateModified: r.publishedAt, inLanguage: 'zh-CN', author: { '@type': 'Person', name: SITE.author.name }, publisher: { '@id': `${SITE.url}/#org` }, mainEntityOfPage: `${SITE.url}/monthly-reports/${r.slug}/` }];
+---
+<Base title={`${r.title} | 机场排行`} description={r.description} path={`/monthly-reports/${r.slug}/`} ogType="article" published={r.publishedAt} crumbs={[{ name: '月度报告', href: '/monthly-reports/' }, { name: r.title }]} jsonld={jsonld}>
+  <PageHead eyebrow="Monthly Report" title={r.title} lead={r.description} meta={[{ icon: 'calendar', text: `统计周期 ${r.period}` }, { icon: 'archive', text: `数据快照 ${r.snapshot ?? '无'}` }, { icon: 'scale', text: `规则 ${r.methodologyVersion}` }]} />
+  <article class="section"><div class="wrap"><div class="prose" set:html={r.bodyHtml} /></div></article>
+</Base>

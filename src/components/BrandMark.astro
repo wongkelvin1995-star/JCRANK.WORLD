@@ -1,0 +1,8 @@
+---
+import { initials } from '../lib/data';
+interface Props { name: string; logo?: string | null; size?: 'md' | 'lg' }
+const { name, logo, size = 'md' } = Astro.props;
+---
+<span class:list={['brand-mark', size === 'lg' && 'brand-mark--lg']} aria-hidden="true">
+  {logo ? <img src={logo} alt="" width={size === 'lg' ? 64 : 34} height={size === 'lg' ? 64 : 34} loading="lazy" decoding="async" /> : initials(name)}
+</span>

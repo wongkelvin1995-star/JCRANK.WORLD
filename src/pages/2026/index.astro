@@ -1,0 +1,52 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import EditorialTable from '../../components/EditorialTable.astro';
+import BudgetCenter from '../../components/BudgetCenter.astro';
+import Icon from '../../components/Icon.astro';
+import { SITE } from '../../config/site';
+import { editorialOrder, meta, dateZh, airports } from '../../lib/data';
+
+const list = editorialOrder();
+const guide = await getEntry('articles', '2026-airport-recommendation-guide');
+const jsonld = [{ '@type': 'ItemList', name: '2026机场推荐（编辑推荐顺序）', numberOfItems: list.length, itemListElement: list.map((a, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE.url}/brands/${a.slug}/`, name: a.nameZh })) }];
+---
+<Base title="2026机场推荐：便宜机场、高性价比与大流量机场套餐预算指南 | 机场排行" description="2026机场推荐年度页：按每一档真实套餐价格整理便宜机场、低价机场、高性价比机场与大流量机场，覆盖 ¥20、¥25、¥50、¥100 预算与 300GB–1000GB 流量档，价格已核实并公开计算口径。" path="/2026/" crumbs={[{ name: '2026机场推荐' }]} jsonld={jsonld}>
+  <PageHead eyebrow="Annual Research 2026" title="2026机场推荐：年度机场选择研究" lead="2026 年度页面汇总本年度收录的机场品牌资料、按预算划分的推荐名单与选购方法。年度页面在年底保留为历史档案，后续年度将在拥有对应年度的真实内容后另行发布。" meta={[{ icon: 'database', text: `本年度收录 ${airports.length} 个品牌` }, { icon: 'calendar', text: `资料更新 ${dateZh(meta.lastDataUpdate)}` }]} />
+
+  <section class="section" style="padding-top:28px">
+    <div class="wrap">
+      <SectionHead title="2026 编辑推荐名单" desc="编辑推荐顺序为编辑选择，不代表综合评分；全部品牌均存在推广合作关系。点击品牌查看逐项资料与限制说明。" href="/rankings/" linkText="可筛选的机场排行榜" />
+      <EditorialTable rows={list} caption="2026 编辑推荐名单：价格、流量、年付折月价、每 GB 成本与线路" />
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="wrap">
+      <BudgetCenter />
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap grid">
+      <div class="span-8">
+        <SectionHead title="2026 年度选购方法" desc="完整方法见年度研究文章。" href={guide ? '/articles/2026-airport-recommendation-guide/' : undefined} linkText="阅读年度研究文章" />
+        <ol class="prose-sm">
+          <li><b>先定需求：</b>明确主要用途是 AI 工具、海外影音、跨境办公还是大流量下载，不同用途关注的指标不同。</li>
+          <li><b>再看预算与流量：</b>估算每月实际流量，比较最低实际月付与每 GB 成本，而不是只看标价。</li>
+          <li><b>核对线路与地区：</b>确认常用地区节点是否覆盖，专线说明属于品牌资料，需结合测试记录判断。</li>
+          <li><b>检查政策：</b>退款条件、付款方式、设备数量与第三方订阅获取方式会直接影响使用体验。</li>
+          <li><b>小额试用：</b>首次购买选择月付或最小套餐，在晚高峰使用数日后再考虑长周期。</li>
+        </ol>
+      </div>
+      <div class="span-4">
+        <div class="card">
+          <h3><Icon name="archive" size={17} class="inline" /> 年度归档说明</h3>
+          <p class="small">2026 年度页面在年底冻结为历史档案，不随下一年度内容覆盖。2027 年度页面将在拥有 2027 年真实资料后发布于 /2027/。</p>
+          <p class="small muted" style="margin:0">本页数据随品牌资料更新，所有变更记录于<a href="/changelog/">资料更新记录</a>。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,253 @@
+---
+// Airport Rank ENGINE + Smart Ranking Filter PRO：服务端输出完整 HTML 表格（可抓取），客户端只负责筛选与排序。
+import Icon from './Icon.astro';
+import BrandMark from './BrandMark.astro';
+import { rankOf, rankings, yuan, gb, perGB, cheapestCycle, entryPlan, outLink, isLimited, type Airport } from '../lib/data';
+
+interface Props { rows: Airport[]; id: string; filter?: boolean; caption: string; headingLevel?: 2 | 3 }
+const { rows, id, filter = true, caption } = Astro.props;
+
+const compositeRank = new Map(rankings.composite.map((r) => [r.slug, r]));
+const uniq = (arr: string[]) => [...new Set(arr)].filter(Boolean);
+const regionCount = new Map<string, number>();
+rows.forEach((a) => a.regions.forEach((r) => regionCount.set(r, (regionCount.get(r) ?? 0) + 1)));
+const regionOpts = [...regionCount.entries()].sort((a, b) => b[1] - a[1]).map(([r]) => r);
+const lineOpts = uniq(rows.flatMap((a) => a.lineTypes));
+const protoOpts = uniq(rows.flatMap((a) => a.protocols));
+const clientOpts = uniq(rows.flatMap((a) => a.clients)).sort();
+const payOpts = uniq(rows.flatMap((a) => a.payments));
+
+const cycles = (a: Airport) => {
+  const s = new Set<string>();
+  for (const p of a.packages) {
+    if (p.priceMonthly != null && p.category !== 'dedicated') s.add('month');
+    if (p.priceQuarterly != null) s.add('quarter');
+    if (p.priceHalfYear != null) s.add('half');
+    if (p.priceYearly != null) s.add('year');
+    if (p.priceBiennial != null || p.priceTriennial != null) s.add('multi');
+    if (p.category === 'onetime') s.add('onetime');
+  }
+  return [...s].join(' ');
+};
+const pkgPairs = (a: Airport) => JSON.stringify(a.packages.filter((p) => p.category === 'cycle' && !isLimited(p) && p.priceMonthly != null).map((p) => [p.priceMonthly, p.trafficGB]));
+---
+<div class="ranking" data-ranking={id}>
+  {filter && (
+    <form class="filter-panel" data-filter aria-label="排行榜智能筛选" onsubmit="return false">
+      <div class="filter-grid">
+        <label class="field">月付预算
+          <select name="budget"><option value="">不限</option><option value="20">¥20 以内</option><option value="30">¥30 以内</option><option value="50">¥50 以内</option><option value="100">¥100 以内</option><option value="200">¥200 以内</option></select>
+        </label>
+        <label class="field">每月流量（同一套餐）
+          <select name="traffic"><option value="">不限</option><option value="100">≥ 100 GB</option><option value="200">≥ 200 GB</option><option value="300">≥ 300 GB</option><option value="500">≥ 500 GB</option><option value="1000">≥ 1000 GB</option></select>
+        </label>
+        <label class="field">订阅周期
+          <select name="cycle"><option value="">不限</option><option value="month">月付</option><option value="quarter">季付</option><option value="half">半年付</option><option value="year">年付</option><option value="multi">两年付及以上</option><option value="onetime">不限时流量包</option></select>
+        </label>
+        <label class="field">节点地区
+          <select name="region"><option value="">不限</option>{regionOpts.map((r) => <option value={r}>{r}（{regionCount.get(r)}）</option>)}</select>
+        </label>
+        <label class="field">线路类型
+          <select name="line"><option value="">不限</option>{lineOpts.map((r) => <option value={r}>{r}</option>)}</select>
+        </label>
+        <label class="field">网络协议
+          <select name="proto"><option value="">不限</option>{protoOpts.map((r) => <option value={r}>{r}</option>)}</select>
+        </label>
+        <label class="field">客户端
+          <select name="client"><option value="">不限</option>{clientOpts.map((r) => <option value={r}>{r}</option>)}</select>
+        </label>
+        <label class="field">付款方式
+          <select name="pay"><option value="">不限</option>{payOpts.map((r) => <option value={r}>{r}</option>)}</select>
+        </label>
+        <label class="field">资料更新时间
+          <select name="updated"><option value="">不限</option><option value="30">30 天内</option><option value="90">90 天内</option><option value="180">180 天内</option></select>
+        </label>
+        <label class="field">排序方式
+          <select name="sort"><option value="order">编辑推荐顺序</option><option value="score">评分（高→低）</option><option value="price">最低月付（低→高）</option><option value="cost">入门套餐每 GB 成本（低→高）</option><option value="traffic">最高月流量（高→低）</option><option value="nodes">节点数量（多→少）</option></select>
+        </label>
+        <div class="field" style="justify-content:flex-end;gap:6px">
+          <label class="check"><input type="checkbox" name="clash" value="1" />可导入 Clash 等第三方客户端</label>
+        </div>
+        <div class="field" style="justify-content:flex-end;gap:6px">
+          <label class="check"><input type="checkbox" name="ai" value="1" />品牌标注支持 AI 工具</label>
+          <label class="check"><input type="checkbox" name="media" value="1" />品牌标注支持海外影音</label>
+        </div>
+      </div>
+      <div class="filter-foot">
+        <span aria-live="polite" data-count>共 {rows.length} 个品牌</span>
+        <button class="btn btn--ghost btn--sm" type="reset" data-reset><Icon name="rotate-ccw" size={15} />重置筛选</button>
+      </div>
+    </form>
+  )}
+
+  <div class="table-wrap">
+    <table class="data rank-table">
+      <caption class="sr-only">{caption}</caption>
+      <thead>
+        <tr>
+          <th scope="col">序号</th>
+          <th scope="col">机场品牌</th>
+          <th scope="col" title="已达综合评分标准的品牌显示综合评分，其余显示资料参考分">评分</th>
+          <th scope="col" class="r">最低实际月付</th>
+          <th scope="col" class="r" title="与最低实际月付为同一套餐：年付实际总额 ÷ 12">年付折月价<span class="th-sub">同一入门套餐</span></th>
+          <th scope="col" class="r" title="入门套餐月付价 ÷ 每月流量；下方为全部常规套餐的中位数">每 GB 成本<span class="th-sub">入门套餐月付</span></th>
+          <th scope="col" class="r">最高月流量</th>
+          <th scope="col" class="r">节点数</th>
+          <th scope="col">线路类型</th>
+          <th scope="col" class="c-opt c-change">排名变化</th>
+          <th scope="col" class="c-opt">资料更新</th>
+          <th scope="col" class="r">操作</th>
+        </tr>
+      </thead>
+      <tbody data-body>
+        {rows.map((a, i) => {
+          const r = rankOf(a.slug);
+          const comp = compositeRank.get(a.slug);
+          const cheap = cheapestCycle(a);
+          const ep = entryPlan(a);
+          const change = comp?.prevRank == null ? null : comp.prevRank - comp.rank;
+          return (
+            <tr data-row data-slug={a.slug} data-order={i} data-score={r?.score.score ?? r?.score.reference?.score ?? ''} data-price={r?.minMonthlyPrice ?? ''} data-cost={ep?.perGB ?? ''}
+              data-traffic={r?.maxTrafficGB ?? ''} data-nodes={a.nodeCount ?? ''} data-cycles={cycles(a)} data-pk={pkgPairs(a)}
+              data-regions={a.regions.join('|')} data-lines={a.lineTypes.join('|')} data-protos={a.protocols.join('|')} data-clients={a.clients.join('|')}
+              data-pays={a.payments.join('|')} data-clash={/支持/.test(a.clashImport ?? '') ? '1' : ''} data-ai={a.aiTools.length ? '1' : ''} data-media={a.streaming.length ? '1' : ''} data-updated={a.updatedAt ?? ''}>
+              <td class="c-rank"><span class:list={['rank', i < 3 && `rank--${i + 1}`]} data-pos>{i + 1}</span></td>
+              <td class="c-brand">
+                <a class="brand" href={`/brands/${a.slug}/`}><BrandMark name={a.nameZh} logo={a.logo} /><span>{a.nameZh}{a.nameEn && <span class="cell-sub">{a.nameEn}</span>}</span></a>
+              </td>
+              <td class="c-score" data-label="评分">
+                {r?.score.qualified
+                  ? <><span class="score-num">{r.score.score}</span><span class="cell-sub">综合评分</span></>
+                  : r?.score.reference
+                    ? <span class="score-ref" title={`资料参考分：仅依据品牌公开资料（待核实）计算，不含稳定性、测速与 IP 质量；综合评分待评估，数据完整度 ${r.score.completeness}%`}><span class="score-num">{r.score.reference.score}</span><span class="cell-sub">资料参考分</span></span>
+                    : <><span class="tag tag--warn">待评估</span><span class="cell-sub">完整度 {r?.score.completeness ?? 0}%</span></>}
+              </td>
+              <td class="r" data-label="最低实际月付">{cheap ? <><span class="strong">{yuan(cheap.priceMonthly)}</span><span class="cell-sub">{gb(cheap.trafficGB)}/月</span></> : <em class="pending">暂无</em>}</td>
+              <td class="r" data-label="年付折月价">{ep?.yearlyMonthly != null ? <><span>{yuan(ep.yearlyMonthly)}</span><span class="cell-sub">年付 {yuan(ep.yearly)}</span></> : <em class="pending">无年付</em>}</td>
+              <td class="r" data-label="每 GB 成本">{ep?.perGB != null ? <><span>{perGB(ep.perGB)}</span>{r?.medianCostPerGB != null && <span class="cell-sub">中位数 {perGB(r.medianCostPerGB)}</span>}</> : <em class="pending">暂无</em>}</td>
+              <td class="r" data-label="最高月流量">{gb(r?.maxTrafficGB) ?? <em class="pending">暂无</em>}</td>
+              <td class="r" data-label="节点数">{a.nodeCount ?? a.nodeCountText ?? <em class="pending">暂无</em>}</td>
+              <td data-label="线路类型"><span class="tags">{a.lineTypes.length ? a.lineTypes.map((l) => <span class="tag">{l}</span>) : <em class="pending">暂无</em>}</span></td>
+              <td class="c-opt c-change" data-label="排名变化">{change == null ? <span class="muted small" title="历史记录尚未形成">—</span> : change > 0 ? <span class="tag tag--ok">↑{change}</span> : change < 0 ? <span class="tag tag--risk">↓{-change}</span> : <span class="tag">持平</span>}</td>
+              <td class="c-opt" data-label="资料更新"><time datetime={a.updatedAt ?? undefined}>{a.updatedAt ?? '待核实'}</time></td>
+              <td class="c-actions">
+                <div class="row-actions">
+                  <a class="btn btn--ghost btn--xs" href={`/brands/${a.slug}/`}>查看研究</a>
+                  {outLink(a) && <a class="btn btn--xs" {...outLink(a)}>访问官网<Icon name="arrow-up-right" size={13} /></a>}
+                  <label class="check small compare-chip" title="加入多品牌对比"><input type="checkbox" data-compare value={a.slug} aria-label={`将 ${a.nameZh} 加入对比`} />对比</label>
+                </div>
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+    <div class="result-empty" data-empty hidden>
+      <p>没有品牌同时满足当前筛选条件。</p>
+      <button class="btn btn--ghost btn--sm" type="button" data-reset-empty>重置筛选</button>
+    </div>
+  </div>
+  <div class="compare-bar" data-compare-bar role="region" aria-label="多品牌对比">
+    <span data-compare-count>已选 0 个品牌</span>
+    <a class="btn btn--gold btn--sm" data-compare-go href="/compare/">开始对比</a>
+    <button class="btn btn--sm" type="button" data-compare-clear style="background:transparent;border-color:rgba(255,255,255,.3)">清空</button>
+  </div>
+</div>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-ranking]').forEach((root) => {
+    const form = root.querySelector<HTMLFormElement>('[data-filter]');
+    const body = root.querySelector<HTMLElement>('[data-body]')!;
+    const rows = [...root.querySelectorAll<HTMLTableRowElement>('[data-row]')];
+    const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+    const count = root.querySelector<HTMLElement>('[data-count]');
+    const num = (v?: string) => (v === undefined || v === '' ? null : Number(v));
+    const has = (list: string | undefined, v: string) => (list ?? '').split('|').includes(v);
+    const today = Date.now();
+
+    function apply(animate = true) {
+      if (!form) return;
+      const f = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      const budget = num(f.budget); const traffic = num(f.traffic);
+      let shown = 0;
+      for (const tr of rows) {
+        const d = tr.dataset;
+        let ok = true;
+        if (budget != null || traffic != null) {
+          const pk: [number, number | null][] = JSON.parse(d.pk || '[]');
+          ok = pk.some(([p, t]) => (budget == null || p <= budget) && (traffic == null || (t ?? 0) >= traffic));
+        }
+        if (ok && f.cycle) ok = (d.cycles ?? '').split(' ').includes(f.cycle);
+        if (ok && f.region) ok = has(d.regions, f.region);
+        if (ok && f.line) ok = has(d.lines, f.line);
+        if (ok && f.proto) ok = has(d.protos, f.proto);
+        if (ok && f.client) ok = has(d.clients, f.client);
+        if (ok && f.pay) ok = has(d.pays, f.pay);
+        if (ok && f.clash) ok = d.clash === '1';
+        if (ok && f.ai) ok = d.ai === '1';
+        if (ok && f.media) ok = d.media === '1';
+        if (ok && f.updated) ok = !!d.updated && (today - Date.parse(d.updated)) / 864e5 <= Number(f.updated);
+        tr.hidden = !ok;
+        if (ok) shown++;
+      }
+      // 排序（FLIP 过渡，遵守 prefers-reduced-motion）
+      const key = f.sort || 'order';
+      const dir: Record<string, number> = { order: 1, score: -1, price: 1, cost: 1, traffic: -1, nodes: -1 };
+      const first = new Map(rows.map((r) => [r, r.getBoundingClientRect().top]));
+      const sorted = [...rows].sort((a, b) => {
+        const va = num(a.dataset[key]); const vb = num(b.dataset[key]);
+        if (va == null && vb == null) return Number(a.dataset.order) - Number(b.dataset.order);
+        if (va == null) return 1; if (vb == null) return -1;
+        return (va - vb) * dir[key] || Number(a.dataset.order) - Number(b.dataset.order);
+      });
+      sorted.forEach((r) => body.appendChild(r));
+      let pos = 0;
+      for (const r of sorted) {
+        if (r.hidden) continue;
+        pos++;
+        const badge = r.querySelector<HTMLElement>('[data-pos]')!;
+        badge.textContent = String(pos);
+        badge.className = 'rank' + (pos <= 3 ? ` rank--${pos}` : '');
+      }
+      if (animate && !reduce) for (const r of sorted) {
+        if (r.hidden) continue;
+        const dy = (first.get(r) ?? 0) - r.getBoundingClientRect().top;
+        if (dy) r.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
+      }
+      empty.hidden = shown > 0;
+      if (count) count.textContent = shown === rows.length ? `共 ${rows.length} 个品牌` : `筛选结果：${shown} / ${rows.length} 个品牌`;
+    }
+
+    if (form) {
+      // 从 URL 参数预设筛选（例如使用场景链接 ?ai=1）
+      const params = new URLSearchParams(location.search);
+      for (const [k, v] of params) {
+        const el = form.elements.namedItem(k) as HTMLInputElement | HTMLSelectElement | null;
+        if (!el) continue;
+        if (el instanceof HTMLInputElement && el.type === 'checkbox') el.checked = v === '1'; else el.value = v;
+      }
+      form.addEventListener('change', () => apply());
+      form.addEventListener('reset', () => setTimeout(() => apply(), 0));
+      root.querySelector('[data-reset-empty]')?.addEventListener('click', () => form.reset());
+      if ([...params.keys()].length) apply(false);
+    }
+
+    // 多品牌对比（最多 4 个）
+    const bar = root.querySelector<HTMLElement>('[data-compare-bar]')!;
+    const go = root.querySelector<HTMLAnchorElement>('[data-compare-go]')!;
+    const boxes = [...root.querySelectorAll<HTMLInputElement>('[data-compare]')];
+    const sync = () => {
+      const sel = boxes.filter((b) => b.checked).map((b) => b.value);
+      boxes.forEach((b) => (b.disabled = !b.checked && sel.length >= 4));
+      bar.classList.toggle('show', sel.length > 0);
+      root.querySelector('[data-compare-count]')!.textContent = `已选 ${sel.length} 个品牌${sel.length >= 4 ? '（最多 4 个）' : ''}`;
+      go.href = `/compare/?b=${sel.join(',')}`;
+      go.toggleAttribute('aria-disabled', sel.length < 2);
+      go.style.pointerEvents = sel.length < 2 ? 'none' : '';
+      go.style.opacity = sel.length < 2 ? '.5' : '';
+    };
+    boxes.forEach((b) => b.addEventListener('change', sync));
+    root.querySelector('[data-compare-clear]')?.addEventListener('click', () => { boxes.forEach((b) => (b.checked = false)); sync(); });
+  });
+</script>

@@ -1,0 +1,401 @@
+[
+  {
+    "brand": "weifeng",
+    "dateText": "2026-07-19 18:38",
+    "date": "2026-07-19",
+    "tool": "MiaoKo 测速机器人（32 线程），VLESS 协议",
+    "line": "珠海联通 9 Gbps 测试线路",
+    "regions": [
+      {
+        "region": "香港",
+        "nodes": 15,
+        "mbps": 4309,
+        "tlsMs": 108
+      },
+      {
+        "region": "台湾",
+        "nodes": 5,
+        "mbps": 734,
+        "tlsMs": 176
+      },
+      {
+        "region": "日本",
+        "nodes": 10,
+        "mbps": 1257,
+        "tlsMs": 137
+      },
+      {
+        "region": "新加坡",
+        "nodes": 10,
+        "mbps": 2299,
+        "tlsMs": 87
+      },
+      {
+        "region": "美国",
+        "nodes": 10,
+        "mbps": 106,
+        "tlsMs": 246
+      }
+    ],
+    "anomalies": "台湾 02 节点速度为 0，日本 05 节点只有 8 KB/s",
+    "sourceFile": "data/airports/推荐机场资料库_20家_2026-12-07.md"
+  },
+  {
+    "brand": "dalaoyun",
+    "dateText": "2026-09-23 15:13",
+    "date": "2026-09-23",
+    "tool": "MiaoKo 测速机器人（32 线程），VLESS 协议",
+    "line": "珠海联通 9 Gbps 测试线路",
+    "regions": [
+      {
+        "region": "香港",
+        "nodes": 20,
+        "mbps": 179,
+        "tlsMs": 28
+      },
+      {
+        "region": "台湾",
+        "nodes": 10,
+        "mbps": 190,
+        "tlsMs": 66
+      },
+      {
+        "region": "日本",
+        "nodes": 10,
+        "mbps": 103,
+        "tlsMs": 76
+      },
+      {
+        "region": "新加坡",
+        "nodes": 10,
+        "mbps": 181,
+        "tlsMs": 69
+      },
+      {
+        "region": "美国",
+        "nodes": 10,
+        "mbps": 178,
+        "tlsMs": 181
+      }
+    ],
+    "anomalies": "日本 05、06、09 三个节点没有延迟读数，速度为 0",
+    "sourceFile": "data/airports/推荐机场资料库_20家_2026-12-07.md"
+  },
+  {
+    "brand": "wuyou",
+    "dateText": "2026-07-18 21:40",
+    "date": "2026-07-18",
+    "tool": "MiaoKo 测速机器人（32 线程），VLESS 协议",
+    "line": "珠海联通 9 Gbps 测试线路",
+    "regions": [
+      {
+        "region": "香港",
+        "nodes": 15,
+        "mbps": 4320,
+        "tlsMs": 105
+      },
+      {
+        "region": "台湾",
+        "nodes": 5,
+        "mbps": 642,
+        "tlsMs": 181
+      },
+      {
+        "region": "日本",
+        "nodes": 10,
+        "mbps": 748,
+        "tlsMs": 139
+      },
+      {
+        "region": "新加坡",
+        "nodes": 10,
+        "mbps": 1540,
+        "tlsMs": 128
+      },
+      {
+        "region": "美国",
+        "nodes": 10,
+        "mbps": 104,
+        "tlsMs": 245
+      }
+    ],
+    "anomalies": "新加坡 SIN - 02 节点平均速度只有 17.59 KB/s",
+    "sourceFile": "data/airports/推荐机场资料库_20家_2026-12-07.md"
+  },
+  {
+    "brand": "firefly",
+    "dateText": "2026-07-16 01:14",
+    "date": "2026-07-16",
+    "tool": "MiaoKo 测速机器人（32 线程），VLESS 协议",
+    "line": "珠海联通 9 Gbps 测试线路",
+    "regions": [
+      {
+        "region": "香港",
+        "nodes": 15,
+        "mbps": 4335,
+        "tlsMs": 108
+      },
+      {
+        "region": "台湾",
+        "nodes": 5,
+        "mbps": 612,
+        "tlsMs": 184
+      },
+      {
+        "region": "日本",
+        "nodes": 10,
+        "mbps": 357,
+        "tlsMs": 134
+      },
+      {
+        "region": "新加坡",
+        "nodes": 10,
+        "mbps": 2126,
+        "tlsMs": 104
+      },
+      {
+        "region": "美国",
+        "nodes": 9,
+        "mbps": 90,
+        "tlsMs": 248
+      }
+    ],
+    "anomalies": "香港0001 节点速度为 0，新加坡0004 节点只有 6.40 KB/s；图中共 49 个节点，没有美国0007",
+    "sourceFile": "data/airports/推荐机场资料库_20家_2026-12-07.md"
+  },
+  {
+    "brand": "weituyun",
+    "dateText": "2026-05-02 18:21",
+    "date": "2026-05-02",
+    "tool": "MiaoKo 测速机器人（32 线程），VLESS 协议",
+    "line": "珠海联通 9 Gbps 测试线路",
+    "regions": [
+      {
+        "region": "香港",
+        "nodes": 20,
+        "mbps": 2170,
+        "tlsMs": 132
+      },
+      {
+        "region": "台湾",
+        "nodes": 5,
+        "mbps": 781,
+        "tlsMs": 134
+      },
+      {
+        "region": "日本",
+        "nodes": 10,
+        "mbps": 3018,
+        "tlsMs": 84
+      },
+      {
+        "region": "新加坡",
+        "nodes": 10,
+        "mbps": 2157,
+        "tlsMs": 148
+      },
+      {
+        "region": "美国",
+        "nodes": 10,
+        "mbps": 239,
+        "tlsMs": 180
+      },
+      {
+        "region": "马来西亚",
+        "nodes": 2,
+        "mbps": 92,
+        "tlsMs": 198
+      },
+      {
+        "region": "欧洲",
+        "nodes": 5,
+        "mbps": 244,
+        "tlsMs": 212
+      },
+      {
+        "region": "巴西",
+        "nodes": 1,
+        "mbps": 242,
+        "tlsMs": 379
+      }
+    ],
+    "anomalies": "马来 02 节点速度为 0，日本 04 节点没有延迟读数、速度为 0",
+    "sourceFile": "data/airports/推荐机场资料库_20家_2026-12-07.md"
+  },
+  {
+    "brand": "lingmao",
+    "dateText": "2026-07-19 17:24",
+    "date": "2026-07-19",
+    "tool": "MiaoKo 测速机器人（32 线程），VLESS 协议",
+    "line": "珠海联通 9 Gbps 测试线路",
+    "regions": [
+      {
+        "region": "香港",
+        "nodes": 15,
+        "mbps": 4238,
+        "tlsMs": 105
+      },
+      {
+        "region": "台湾",
+        "nodes": 5,
+        "mbps": 626,
+        "tlsMs": 176
+      },
+      {
+        "region": "日本",
+        "nodes": 10,
+        "mbps": 1074,
+        "tlsMs": 137
+      },
+      {
+        "region": "新加坡",
+        "nodes": 10,
+        "mbps": 1851,
+        "tlsMs": 96
+      },
+      {
+        "region": "美国",
+        "nodes": 10,
+        "mbps": 92,
+        "tlsMs": 252
+      }
+    ],
+    "anomalies": null,
+    "sourceFile": "data/airports/推荐机场资料库_20家_2026-12-07.md"
+  },
+  {
+    "brand": "kuajieyun",
+    "dateText": "2026-07-19 16:18",
+    "date": "2026-07-19",
+    "tool": "MiaoKo 测速机器人（32 线程），VLESS 协议",
+    "line": "珠海联通 9 Gbps 测试线路",
+    "regions": [
+      {
+        "region": "香港",
+        "nodes": 15,
+        "mbps": 4116,
+        "tlsMs": 107
+      },
+      {
+        "region": "台湾",
+        "nodes": 5,
+        "mbps": 544,
+        "tlsMs": 173
+      },
+      {
+        "region": "日本",
+        "nodes": 10,
+        "mbps": 1099,
+        "tlsMs": 137
+      },
+      {
+        "region": "新加坡",
+        "nodes": 10,
+        "mbps": 1641,
+        "tlsMs": 93
+      },
+      {
+        "region": "美国",
+        "nodes": 10,
+        "mbps": 96,
+        "tlsMs": 245
+      }
+    ],
+    "anomalies": "台湾 TWN03 节点速度为 0",
+    "sourceFile": "data/airports/推荐机场资料库_20家_2026-12-07.md"
+  },
+  {
+    "brand": "shanyue",
+    "dateText": "2026-07-18 21:18",
+    "date": "2026-07-18",
+    "tool": "MiaoKo 测速机器人（32 线程），VLESS 协议",
+    "line": "珠海联通 9 Gbps 测试线路",
+    "regions": [
+      {
+        "region": "香港",
+        "nodes": 15,
+        "mbps": 4322,
+        "tlsMs": 108
+      },
+      {
+        "region": "台湾",
+        "nodes": 5,
+        "mbps": 619,
+        "tlsMs": 193
+      },
+      {
+        "region": "日本",
+        "nodes": 10,
+        "mbps": 1028,
+        "tlsMs": 136
+      },
+      {
+        "region": "新加坡",
+        "nodes": 10,
+        "mbps": 2547,
+        "tlsMs": 109
+      },
+      {
+        "region": "美国",
+        "nodes": 10,
+        "mbps": 89,
+        "tlsMs": 245
+      }
+    ],
+    "anomalies": "新加坡 Singapore08 节点平均速度只有 9.60 KB/s",
+    "sourceFile": "data/airports/推荐机场资料库_20家_2026-12-07.md"
+  },
+  {
+    "brand": "u1s1",
+    "dateText": "2026-04-04 12:55",
+    "date": "2026-04-04",
+    "tool": "MiaoKo 测速机器人（32 线程），Shadowsocks 协议",
+    "line": "珠海联通 9 Gbps 测试线路",
+    "regions": [
+      {
+        "region": "香港",
+        "nodes": 20,
+        "mbps": 420,
+        "tlsMs": 216
+      },
+      {
+        "region": "台湾",
+        "nodes": 5,
+        "mbps": 411,
+        "tlsMs": 251
+      },
+      {
+        "region": "日本",
+        "nodes": 10,
+        "mbps": 398,
+        "tlsMs": 254
+      },
+      {
+        "region": "新加坡",
+        "nodes": 10,
+        "mbps": 408,
+        "tlsMs": 246
+      },
+      {
+        "region": "美国",
+        "nodes": 10,
+        "mbps": 216,
+        "tlsMs": 344
+      },
+      {
+        "region": "马来西亚",
+        "nodes": 2,
+        "mbps": 85,
+        "tlsMs": 457
+      },
+      {
+        "region": "俄罗斯",
+        "nodes": 1,
+        "mbps": 82,
+        "tlsMs": 412
+      }
+    ],
+    "anomalies": "美国-10 节点速度为 0，马来西亚-02 节点只有 1.84 KB/s；图中前 3 行是订阅信息，不是节点，没有计入",
+    "sourceFile": "data/airports/推荐机场资料库_20家_2026-12-07.md"
+  }
+]

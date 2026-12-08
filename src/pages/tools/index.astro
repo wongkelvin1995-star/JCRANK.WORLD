@@ -1,0 +1,183 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Icon from '../../components/Icon.astro';
+import { airports, isLimited } from '../../lib/data';
+// 预算筛选与需求匹配使用真实套餐资料
+const plans = airports.flatMap((a) => a.packages.filter((p) => p.category === 'cycle' && !isLimited(p) && p.priceMonthly != null)
+  .map((p) => ({ s: a.slug, b: a.nameZh, n: p.name, m: p.priceMonthly, g: p.trafficGB, y: p.priceYearly })));
+const brandFlags = airports.map((a) => ({ s: a.slug, b: a.nameZh, ai: a.aiTools.length > 0, media: a.streaming.length > 0, clash: /支持/.test(a.clashImport ?? ''), pays: a.payments, refund: !/不支持退款/.test(a.refundPolicy ?? '') }));
+const TOOLS = [
+  ['plan-cost', '套餐成本计算器'], ['cost-per-gb', '每 GB 流量成本'], ['monthly-vs-yearly', '月付与年付对比'], ['multiplier', '流量倍率计算'],
+  ['usage', '流量需求估算'], ['budget', '机场预算筛选器'], ['multi-compare', '多品牌套餐对比'], ['match', '使用需求匹配'],
+];
+---
+<Base title="机场选购工具：流量成本、月付年付与需求匹配计算器 | 机场排行" description="机场选购工具中心提供套餐成本、每GB流量成本、月付与年付对比、流量倍率、流量需求估算、预算筛选、多套餐对比与需求匹配八个工具，计算在浏览器本地完成并注明适用条件。" path="/tools/" crumbs={[{ name: '选购工具' }]}>
+  <PageHead eyebrow="Consumer Decision Tools" title="机场选购工具中心" lead="八个工具帮助读者把套餐标价换算成可比较的成本与流量。所有计算都在浏览器本地完成，不上传任何输入；预算筛选与需求匹配使用本站收录的真实套餐资料。" />
+  <nav class="wrap" aria-label="工具目录" style="padding-top:20px"><div class="tags">{TOOLS.map(([id, t]) => <a class="tag" href={`#${id}`} style="padding:4px 10px">{t}</a>)}</div></nav>
+  <section class="section" style="padding-top:24px">
+    <div class="wrap bento tools">
+      <div class="card w6" id="plan-cost">
+        <h2 style="font-size:20px">1. 套餐成本计算器</h2>
+        <p class="small muted">计算一个订阅周期的总支付、折算月价与周期总流量。</p>
+        <div class="filter-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+          <label class="field">周期总价（元）<input type="number" min="0" step="0.01" data-in="pc-price" value="204" /></label>
+          <label class="field">周期（月）<input type="number" min="1" step="1" data-in="pc-months" value="12" /></label>
+          <label class="field">每月流量（GB）<input type="number" min="0" step="1" data-in="pc-gb" value="100" /></label>
+          <label class="field">优惠折扣（%）<input type="number" min="0" max="100" step="1" data-in="pc-off" value="0" /></label>
+        </div>
+        <output class="notice" style="margin-top:12px" data-out="pc"></output>
+        <p class="small muted">适用条件：流量按月重置、不结转。折扣仅作估算，实付以结算页为准。</p>
+      </div>
+
+      <div class="card w6" id="cost-per-gb">
+        <h2 style="font-size:20px">2. 每 GB 流量成本计算器</h2>
+        <p class="small muted">每 GB 成本 = 实际支付金额 ÷ 对应周期的可用流量。</p>
+        <div class="filter-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+          <label class="field">实际支付（元）<input type="number" min="0" step="0.01" data-in="cg-pay" value="20" /></label>
+          <label class="field">周期内可用流量（GB）<input type="number" min="0" step="1" data-in="cg-gb" value="100" /></label>
+          <label class="field">倍率<input type="number" min="0.1" step="0.1" data-in="cg-x" value="1" /></label>
+        </div>
+        <output class="notice" style="margin-top:12px" data-out="cg"></output>
+        <p class="small muted">适用条件：倍率按全程使用同一倍率估算；混合倍率请用工具 4 分别计算。</p>
+      </div>
+
+      <div class="card w6" id="monthly-vs-yearly">
+        <h2 style="font-size:20px">3. 月付与年付价格对比</h2>
+        <p class="small muted">年付折算月价 = 年付总金额 ÷ 12。</p>
+        <div class="filter-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+          <label class="field">月付价格（元/月）<input type="number" min="0" step="0.01" data-in="my-m" value="20" /></label>
+          <label class="field">年付总价（元/年）<input type="number" min="0" step="0.01" data-in="my-y" value="204" /></label>
+        </div>
+        <output class="notice" style="margin-top:12px" data-out="my"></output>
+        <p class="small muted">年付需要一次性预付，若品牌中途停运或政策变化，可能难以退款；节省金额应与这一风险一起考虑。</p>
+      </div>
+
+      <div class="card w6" id="multiplier">
+        <h2 style="font-size:20px">4. 流量倍率计算器</h2>
+        <p class="small muted">倍率流量估算 = 套餐标称流量 ÷ 倍率；混合使用时按使用比例加权。</p>
+        <div class="filter-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+          <label class="field">标称流量（GB）<input type="number" min="0" step="1" data-in="mx-gb" value="300" /></label>
+          <label class="field">节点 A 倍率<input type="number" min="0.1" step="0.1" data-in="mx-a" value="1" /></label>
+          <label class="field">节点 A 使用占比（%）<input type="number" min="0" max="100" step="1" data-in="mx-pa" value="70" /></label>
+          <label class="field">节点 B 倍率<input type="number" min="0.1" step="0.1" data-in="mx-b" value="2" /></label>
+        </div>
+        <output class="notice" style="margin-top:12px" data-out="mx"></output>
+      </div>
+
+      <div class="card w6" id="usage">
+        <h2 style="font-size:20px">5. 用户流量需求估算器</h2>
+        <p class="small muted">按每日使用时长估算每月流量。每小时流量为一般估算值，可按实际情况修改。</p>
+        <div class="filter-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+          <label class="field">网页与 AI 对话（小时/天）<input type="number" min="0" step="0.5" data-in="us-web" value="2" /></label>
+          <label class="field">每小时约（GB）<input type="number" min="0" step="0.05" data-in="us-webr" value="0.1" /></label>
+          <label class="field">1080p 视频（小时/天）<input type="number" min="0" step="0.5" data-in="us-hd" value="1" /></label>
+          <label class="field">每小时约（GB）<input type="number" min="0" step="0.1" data-in="us-hdr" value="2.5" /></label>
+          <label class="field">4K 视频（小时/天）<input type="number" min="0" step="0.5" data-in="us-4k" value="0" /></label>
+          <label class="field">每小时约（GB）<input type="number" min="0" step="0.5" data-in="us-4kr" value="8" /></label>
+          <label class="field">每月下载 / 更新（GB）<input type="number" min="0" step="1" data-in="us-dl" value="10" /></label>
+          <label class="field">冗余（%）<input type="number" min="0" step="5" data-in="us-buf" value="20" /></label>
+        </div>
+        <output class="notice" style="margin-top:12px" data-out="us"></output>
+        <p class="small muted">视频码率因平台、编码与画质设置差异较大，估算仅供选择流量档位参考。</p>
+      </div>
+
+      <div class="card w6" id="budget">
+        <h2 style="font-size:20px">6. 机场预算筛选器</h2>
+        <p class="small muted">在收录的真实周期套餐中，筛选月付不超过预算且每月流量满足需求的方案。</p>
+        <div class="filter-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+          <label class="field">每月预算（元）<input type="number" min="0" step="1" data-in="bg-m" value="30" /></label>
+          <label class="field">最低每月流量（GB）<input type="number" min="0" step="10" data-in="bg-g" value="150" /></label>
+        </div>
+        <div style="margin-top:12px" data-out="bg"></div>
+      </div>
+
+      <div class="card w12" id="multi-compare">
+        <h2 style="font-size:20px">7. 多品牌套餐对比工具</h2>
+        <p class="small muted">手动输入最多 4 个候选套餐（例如结算页的实付价格），按每 GB 成本自动排序。</p>
+        <div class="table-wrap"><table class="data" data-mc>
+          <thead><tr><th>名称</th><th>实付（元）</th><th>周期（月）</th><th>每月流量（GB）</th><th>倍率</th><th class="r">折算月价</th><th class="r">每 GB 成本</th></tr></thead>
+          <tbody>{[['方案 A', 20, 1, 100, 1], ['方案 B', 204, 12, 100, 1], ['方案 C', 50, 1, 300, 1], ['方案 D', '', '', '', 1]].map((r) => (
+            <tr><td><input class="field-in" aria-label="方案名称" value={r[0]} /></td><td><input class="field-in" type="number" min="0" step="0.01" aria-label="实付金额" value={r[1]} /></td><td><input class="field-in" type="number" min="1" step="1" aria-label="周期月数" value={r[2]} /></td><td><input class="field-in" type="number" min="0" step="1" aria-label="每月流量" value={r[3]} /></td><td><input class="field-in" type="number" min="0.1" step="0.1" aria-label="倍率" value={r[4]} /></td><td class="r" data-mc-m>—</td><td class="r strong" data-mc-g>—</td></tr>
+          ))}</tbody>
+        </table></div>
+        <p class="small muted" data-mc-best style="margin-top:8px"></p>
+      </div>
+
+      <div class="card w12" id="match">
+        <h2 style="font-size:20px">8. 使用需求匹配工具</h2>
+        <p class="small muted">根据需求条件，在收录品牌中匹配符合资料条件的品牌。匹配只基于品牌资料，不代表实测表现。</p>
+        <div class="filter-grid">
+          <label class="field">主要用途<select data-in="mt-use"><option value="">不限</option><option value="ai">AI 工具</option><option value="media">海外影音</option></select></label>
+          <label class="field">每月预算（元）<input type="number" min="0" step="1" data-in="mt-m" value="50" /></label>
+          <label class="field">每月流量（GB）<input type="number" min="0" step="10" data-in="mt-g" value="200" /></label>
+          <label class="field">付款方式<select data-in="mt-pay"><option value="">不限</option><option>支付宝</option><option>微信支付</option><option>USDT</option></select></label>
+          <div class="field" style="justify-content:flex-end"><label class="check"><input type="checkbox" data-in="mt-clash" />需要导入 Clash 等客户端</label></div>
+          <div class="field" style="justify-content:flex-end"><label class="check"><input type="checkbox" data-in="mt-refund" />排除写明不支持退款的品牌</label></div>
+        </div>
+        <div style="margin-top:12px" data-out="mt"></div>
+      </div>
+    </div>
+  </section>
+  <script type="application/json" id="tool-data" set:html={JSON.stringify({ plans, brandFlags }).replace(/</g, '\\u003c')} />
+  <style>.field-in{width:100%;min-width:72px;font:400 14px/1.4 var(--font-sans);padding:6px 8px;border:1px solid var(--border-2);border-radius:6px}</style>
+  <script>
+    const { plans, brandFlags } = JSON.parse(document.getElementById('tool-data')!.textContent!);
+    const $ = (k: string) => document.querySelector<HTMLInputElement>(`[data-in="${k}"]`)!;
+    const n = (k: string) => { const v = parseFloat($(k).value); return Number.isFinite(v) ? v : 0; };
+    const out = (k: string) => document.querySelector<HTMLElement>(`[data-out="${k}"]`)!;
+    const y = (v: number) => '¥' + (Math.round(v * 100) / 100).toString();
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+
+    function calc() {
+      // 1 套餐成本
+      const months = Math.max(1, n('pc-months')); const pay = n('pc-price') * (1 - n('pc-off') / 100); const totalGB = n('pc-gb') * months;
+      out('pc').innerHTML = `实际支付约 <b>${y(pay)}</b>，折算月价 <b>${y(pay / months)}</b>，周期内总流量 <b>${totalGB} GB</b>${totalGB ? `，每 GB 约 <b>${y(pay / totalGB)}</b>` : ''}。`;
+      // 2 每 GB
+      const usable = n('cg-gb') / Math.max(0.1, n('cg-x'));
+      out('cg').innerHTML = usable ? `倍率折算后可用流量约 <b>${Math.round(usable * 10) / 10} GB</b>，每 GB 成本约 <b>¥${(n('cg-pay') / usable).toFixed(3)}</b>。` : '请输入可用流量。';
+      // 3 月付 vs 年付
+      const m = n('my-m'), yr = n('my-y'); const eq = yr / 12; const save = m * 12 - yr;
+      out('my').innerHTML = `年付折算月价 <b>${y(eq)}</b>；与连续 12 个月月付（${y(m * 12)}）相比${save >= 0 ? `节省 <b>${y(save)}</b>（约 ${m ? Math.round((save / (m * 12)) * 100) : 0}%）` : `多付 <b>${y(-save)}</b>`}。`;
+      // 4 倍率
+      const pa = Math.min(100, Math.max(0, n('mx-pa'))) / 100; const eff = pa * Math.max(0.1, n('mx-a')) + (1 - pa) * Math.max(0.1, n('mx-b'));
+      out('mx').innerHTML = `加权平均倍率 <b>${eff.toFixed(2)}x</b>，${n('mx-gb')} GB 标称流量约可使用 <b>${Math.round((n('mx-gb') / eff) * 10) / 10} GB</b>。`;
+      // 5 流量需求
+      const daily = n('us-web') * n('us-webr') + n('us-hd') * n('us-hdr') + n('us-4k') * n('us-4kr');
+      const monthly = (daily * 30 + n('us-dl')) * (1 + n('us-buf') / 100);
+      const tier = monthly <= 100 ? '100 GB 档' : monthly <= 200 ? '200 GB 档' : monthly <= 300 ? '300 GB 档' : monthly <= 500 ? '500 GB 档' : monthly <= 1000 ? '1000 GB 档' : '1000 GB 以上';
+      out('us').innerHTML = `每日约 <b>${daily.toFixed(1)} GB</b>，含冗余每月约 <b>${Math.round(monthly)} GB</b>，可优先考虑 <b>${tier}</b> 的套餐。<a href="/rankings/?traffic=${[100, 200, 300, 500, 1000].find((t) => t >= monthly) ?? 1000}">按流量筛选排行榜</a>`;
+      // 6 预算筛选
+      const bm = n('bg-m'), bgb = n('bg-g');
+      const hits = plans.filter((p: any) => p.m <= bm && (p.g ?? 0) >= bgb).sort((a: any, b: any) => a.m / a.g - b.m / b.g);
+      out('bg').innerHTML = hits.length
+        ? `<p class="small">找到 <b>${hits.length}</b> 个符合条件的周期套餐（按每 GB 成本排序）：</p><div class="table-wrap"><table class="data"><thead><tr><th>品牌</th><th>套餐</th><th class="r">月付</th><th class="r">流量</th><th class="r">每 GB</th></tr></thead><tbody>${hits.slice(0, 12).map((p: any) => `<tr><td><a href="/brands/${p.s}/">${esc(p.b)}</a></td><td>${esc(p.n)}</td><td class="r">${y(p.m)}</td><td class="r">${p.g} GB</td><td class="r">¥${(p.m / p.g).toFixed(3)}</td></tr>`).join('')}</tbody></table></div>`
+        : '<div class="notice">没有套餐同时满足当前预算与流量条件，可适当提高预算或降低流量需求。</div>';
+      // 7 多套餐对比
+      const rows = [...document.querySelectorAll<HTMLTableRowElement>('[data-mc] tbody tr')];
+      const res: { name: string; g: number }[] = [];
+      rows.forEach((tr) => {
+        const [nm, p, mo, g, x] = [...tr.querySelectorAll('input')].map((i) => i.value);
+        const pay = parseFloat(p), mon = Math.max(1, parseFloat(mo) || 1), gbv = parseFloat(g), mult = Math.max(0.1, parseFloat(x) || 1);
+        const mEl = tr.querySelector<HTMLElement>('[data-mc-m]')!, gEl = tr.querySelector<HTMLElement>('[data-mc-g]')!;
+        if (!(pay >= 0) || !(gbv > 0)) { mEl.textContent = '—'; gEl.textContent = '—'; return; }
+        const perGB = pay / mon / (gbv / mult);
+        mEl.textContent = y(pay / mon); gEl.textContent = '¥' + perGB.toFixed(3);
+        res.push({ name: nm || '未命名', g: perGB });
+      });
+      res.sort((a, b) => a.g - b.g);
+      document.querySelector<HTMLElement>('[data-mc-best]')!.textContent = res.length ? `每 GB 成本最低：${res[0].name}（¥${res[0].g.toFixed(3)}）。成本最低不代表体验最好，仍需结合稳定性与政策判断。` : '';
+      // 8 需求匹配
+      const use = ($('mt-use') as unknown as HTMLSelectElement).value, pay8 = ($('mt-pay') as unknown as HTMLSelectElement).value;
+      const mm = n('mt-m'), mg = n('mt-g'), clash = $('mt-clash').checked, refund = $('mt-refund').checked;
+      const ok = brandFlags.filter((b: any) => (!use || b[use]) && (!pay8 || b.pays.includes(pay8)) && (!clash || b.clash) && (!refund || b.refund)
+        && plans.some((p: any) => p.s === b.s && p.m <= mm && (p.g ?? 0) >= mg));
+      const q = new URLSearchParams({ ...(use ? { [use]: '1' } : {}), budget: String([20, 30, 50, 100, 200].find((v) => v >= mm) ?? ''), ...(clash ? { clash: '1' } : {}), ...(pay8 ? { pay: pay8 } : {}) });
+      out('mt').innerHTML = ok.length
+        ? `<p class="small">共有 <b>${ok.length}</b> 个品牌的资料满足条件：</p><div class="tags">${ok.map((b: any) => `<a class="tag" style="padding:4px 10px" href="/brands/${b.s}/">${esc(b.b)}</a>`).join('')}</div><p class="small" style="margin-top:10px"><a href="/rankings/?${q}">在机场排行榜中查看并比较</a></p>`
+        : '<div class="notice">没有品牌的资料同时满足这些条件，可放宽预算、流量或付款方式要求。</div>';
+    }
+    document.querySelectorAll('.tools input, .tools select').forEach((el) => el.addEventListener('input', calc));
+    calc();
+  </script>
+</Base>

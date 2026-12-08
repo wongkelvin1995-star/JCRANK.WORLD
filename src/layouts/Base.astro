@@ -1,0 +1,213 @@
+---
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import { SITE, NAV_PRIMARY, NAV_MORE } from '../config/site';
+
+export interface Crumb { name: string; href?: string }
+interface Props {
+  title: string;            // 完整 <title>
+  description: string;
+  path: string;             // 规范路径，例如 /rankings/
+  noindex?: boolean;
+  crumbs?: Crumb[];
+  jsonld?: Record<string, unknown>[];
+  ogType?: 'website' | 'article';
+  published?: string;
+  modified?: string;
+}
+const { title, description, path, noindex = false, crumbs = [], jsonld = [], ogType = 'website', published, modified } = Astro.props;
+const canonical = new URL(path, SITE.url).href;
+const cur = Astro.url.pathname;
+const isCurrent = (href: string) => (href === '/' ? cur === '/' : cur.startsWith(href));
+
+const graph: Record<string, unknown>[] = [
+  {
+    '@type': 'WebSite', '@id': `${SITE.url}/#website`, url: `${SITE.url}/`, name: SITE.name, alternateName: SITE.nameEn,
+    inLanguage: 'zh-CN', publisher: { '@id': `${SITE.url}/#org` },
+  },
+  {
+    '@type': 'Organization', '@id': `${SITE.url}/#org`, name: `${SITE.name}（${SITE.nameEn}）`, url: `${SITE.url}/`,
+    logo: { '@type': 'ImageObject', url: `${SITE.url}/favicon.svg` },
+  },
+];
+if (crumbs.length) {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: [{ name: '首页', href: '/' }, ...crumbs].map((c, i) => ({
+      '@type': 'ListItem', position: i + 1, name: c.name, item: new URL(c.href ?? path, SITE.url).href,
+    })),
+  });
+}
+graph.push(...jsonld);
+const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
+  {SITE.bingVerify && <meta name="msvalidate.01" content={SITE.bingVerify} />}
+  <meta name="theme-color" content="#14243D" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="sitemap" href="/sitemap.xml" />
+  <meta property="og:site_name" content={SITE.name} />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:type" content={ogType} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={new URL(SITE.ogImage, SITE.url).href} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={new URL(SITE.ogImage, SITE.url).href} />
+  {published && <meta property="article:published_time" content={published} />}
+  {modified && <meta property="article:modified_time" content={modified} />}
+  <script type="application/ld+json" set:html={ld} />
+</head>
+<body>
+  <a class="skip" href="#main">跳到主要内容</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="logo" href="/" aria-label={`${SITE.name} 首页`}>
+        <span class="logo-mark"><Icon name="chart-column" size={18} /></span>
+        <span class="logo-text"><b>{SITE.name}</b><span>{SITE.nameEn}</span></span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        {NAV_PRIMARY.map((n) => <a href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>{n.label}</a>)}
+        <details>
+          <summary>更多 <Icon name="chevron-down" size={14} class="inline" /></summary>
+          <div class="menu">{NAV_MORE.map((n) => <a href={n.href}>{n.label}</a>)}</div>
+        </details>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn" type="button" data-search-open aria-label="搜索站内资料"><Icon name="search" /></button>
+        <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="打开导航菜单"><Icon name="menu" /></button>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobile-nav" aria-label="移动端导航">
+      <ul class="wrap">
+        {[{ href: '/', label: '首页' }, ...NAV_PRIMARY, ...NAV_MORE].map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+      </ul>
+    </nav>
+  </header>
+
+  {crumbs.length > 0 && (
+    <nav class="wrap crumbs" aria-label="面包屑">
+      <ol>
+        <li><a href="/">首页</a></li>
+        {crumbs.map((c, i) => <li>{c.href && i < crumbs.length - 1 ? <a href={c.href}>{c.name}</a> : <span aria-current="page">{c.name}</span>}</li>)}
+      </ol>
+    </nav>
+  )}
+
+  <main id="main"><slot /></main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <a class="logo" href="/" style="color:#fff">
+          <span class="logo-mark"><Icon name="chart-column" size={18} /></span>
+          <span class="logo-text"><b>{SITE.name}</b><span style="color:#9aa7ba">{SITE.nameEn}</span></span>
+        </a>
+        <p style="margin-top:14px;max-width:420px">{SITE.slogan}机场排行整理机场品牌资料、套餐价格、节点信息与测试记录，公开排名方法并保留历史研究档案。</p>
+      </div>
+      <div>
+        <h2>排行榜</h2>
+        <ul>
+          <li><a href="/rankings/">机场排行榜</a></li><li><a href="/2026/">2026机场推荐</a></li>
+          <li><a href="/rankings/value/">性价比排行</a></li><li><a href="/rankings/price/">价格排行</a></li>
+          <li><a href="/rankings/traffic/">大流量排行</a></li><li><a href="/rankings/premium/">高端机场研究</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>研究档案</h2>
+        <ul>
+          <li><a href="/brands/">品牌资料库</a></li><li><a href="/speedtests/">测速研究</a></li>
+          <li><a href="/reviews/">机场测评</a></li><li><a href="/monthly-reports/">月度报告</a></li>
+          <li><a href="/risk-watch/">风险观察</a></li><li><a href="/changelog/">资料更新记录</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>工具与指南</h2>
+        <ul>
+          <li><a href="/tools/">选购工具</a></li><li><a href="/compare/">套餐对比</a></li>
+          <li><a href="/guides/">知识与指南</a></li><li><a href="/articles/">研究文章</a></li>
+          <li><a href="/methodology/">排名评估方法</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>关于本站</h2>
+        <ul>
+          <li><a href="/about/">关于机场排行</a></li><li><a href="/editorial-policy/">内容编辑规范</a></li>
+          <li><a href="/disclosure/">商业关系披露</a></li><li><a href="/contact/">联系与纠错</a></li>
+          <li><a href="/privacy/">隐私政策</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap footer-legal">
+      <p><strong style="color:#fff">商业关系披露：</strong>机场排行收录的部分品牌入口为推广链接，读者通过推广链接购买时，本站可能获得推广收益。推广关系不影响综合评分计算；所有推广链接均使用 rel="sponsored" 标注。详见<a href="/disclosure/">商业关系披露</a>。</p>
+      <p>本站内容仅供网络服务消费研究参考，不构成购买建议或任何服务质量保证。读者应遵守所在地法律法规及服务条款。© 2026 {SITE.name} · {SITE.nameEn}</p>
+    </div>
+  </footer>
+
+  <dialog id="search-dialog" aria-label="站内搜索">
+    <div class="dlg-head">
+      <Icon name="search" />
+      <input type="search" id="search-input" placeholder="搜索品牌、文章、问题……" autocomplete="off" aria-label="搜索关键词" />
+      <button class="icon-btn" type="button" data-search-close aria-label="关闭搜索"><Icon name="x" /></button>
+    </div>
+    <div class="dlg-body" id="search-results" role="list"><p class="muted" style="padding:12px">输入关键词搜索品牌资料、研究文章与常见问题。</p></div>
+  </dialog>
+
+  <script>
+    // 移动端菜单
+    const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+    const mnav = document.getElementById('mobile-nav');
+    toggle?.addEventListener('click', () => {
+      const open = mnav!.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? '关闭导航菜单' : '打开导航菜单');
+    });
+    // 「更多」菜单：点击外部关闭
+    document.addEventListener('click', (e) => {
+      document.querySelectorAll('.nav details[open]').forEach((d) => { if (!d.contains(e.target as Node)) d.removeAttribute('open'); });
+    });
+    // 站内搜索（按需加载 /search-index.json）
+    const dlg = document.getElementById('search-dialog') as HTMLDialogElement;
+    const input = document.getElementById('search-input') as HTMLInputElement;
+    const results = document.getElementById('search-results')!;
+    let index: { t: string; u: string; d: string; k: string }[] | null = null;
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+    async function load() { if (!index) index = await fetch('/search-index.json').then((r) => r.json()); return index!; }
+    function render(q: string) {
+      const terms = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      if (!terms.length) { results.innerHTML = '<p class="muted" style="padding:12px">输入关键词搜索品牌资料、研究文章与常见问题。</p>'; return; }
+      const hits = index!.map((it) => {
+        const hay = (it.t + ' ' + it.k + ' ' + it.d).toLowerCase();
+        if (!terms.every((t) => hay.includes(t))) return null;
+        return { it, s: terms.reduce((s, t) => s + (it.t.toLowerCase().includes(t) ? 3 : 1), 0) };
+      }).filter(Boolean).sort((a, b) => b!.s - a!.s).slice(0, 30);
+      results.innerHTML = hits.length
+        ? hits.map((h) => `<a class="search-item" role="listitem" href="${h!.it.u}"><b>${esc(h!.it.t)}</b><span>${esc(h!.it.d)}</span></a>`).join('')
+        : '<p class="muted" style="padding:12px">没有找到匹配的结果，请尝试其他关键词。</p>';
+    }
+    document.querySelectorAll('[data-search-open]').forEach((b) => b.addEventListener('click', async () => {
+      dlg.showModal(); input.focus(); await load(); render(input.value);
+    }));
+    document.querySelector('[data-search-close]')?.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    input.addEventListener('input', async () => { await load(); render(input.value); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && dlg.open) { dlg.close(); return; }
+      if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !/input|textarea|select/i.test((e.target as HTMLElement).tagName))) {
+        e.preventDefault(); (document.querySelector('[data-search-open]') as HTMLButtonElement)?.click();
+      }
+    });
+  </script>
+</body>
+</html>

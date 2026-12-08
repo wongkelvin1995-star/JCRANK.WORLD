@@ -1,0 +1,11 @@
+{
+  "_note": "人工核对：2026-12-07 逐张查看截图标题、测试时段、节点数与平均延迟，均与资料库对应记录一致。截图来源：站长提供（12月2日的节点测试图），未经本站独立复测。",
+  "items": [
+    { "brand": "lingdongyun", "image": "/images/speedtests/lingdongyun/latency.webp" },
+    { "brand": "muguang", "image": "/images/speedtests/muguang/latency.webp" },
+    { "brand": "feimaoyun", "image": "/images/speedtests/feimaoyun/latency.webp" },
+    { "brand": "yinxingren", "image": "/images/speedtests/yinxingren/latency.webp" },
+    { "brand": "tiziyun", "image": "/images/speedtests/tiziyun/latency.webp" },
+    { "brand": "flyv", "image": "/images/speedtests/flyv/latency.webp" }
+  ]
+}

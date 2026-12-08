@@ -1,0 +1,47 @@
+---
+// 编辑推荐名单表：推荐顺序、品牌、核心定位、最低实际月付、月付对应流量、年付折月价、每 GB 成本、线路类型、官网入口。
+// 口径：每 GB 成本 = 入门套餐月付价 ÷ 每月流量；年付折月价 = 同一入门套餐年付总额 ÷ 12。
+import Icon from './Icon.astro';
+import BrandMark from './BrandMark.astro';
+import { entryPlan, outLink, yuan, gb, perGB, type Airport } from '../lib/data';
+interface Props { rows: Airport[]; caption: string }
+const { rows, caption } = Astro.props;
+---
+<div class="table-wrap ed-wrap">
+  <table class="data ed-table">
+    <caption class="sr-only">{caption}</caption>
+    <thead>
+      <tr>
+        <th scope="col">推荐顺序</th>
+        <th scope="col">机场品牌</th>
+        <th scope="col">品牌核心定位</th>
+        <th scope="col" class="r">最低实际月付</th>
+        <th scope="col" class="r">月付对应流量</th>
+        <th scope="col" class="r" title="同一入门套餐：年付实际总额 ÷ 12">年付折月价</th>
+        <th scope="col" class="r" title="入门套餐月付价 ÷ 每月流量">每 GB 成本</th>
+        <th scope="col">线路类型</th>
+        <th scope="col" class="r">官网入口</th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((a, i) => {
+        const ep = entryPlan(a);
+        const link = outLink(a);
+        return (
+          <tr>
+            <td class="ed-rank"><span class:list={['rank', i < 3 && `rank--${i + 1}`]}>{i + 1}</span></td>
+            <td class="ed-brand"><a class="brand" href={`/brands/${a.slug}/`}><BrandMark name={a.nameZh} logo={a.logo} /><span>{a.nameZh}{a.nameEn && <span class="cell-sub">{a.nameEn}</span>}</span></a></td>
+            <td class="ed-pos small" data-label="核心定位">{a.positioning ?? '暂无资料'}</td>
+            <td class="r" data-label="最低实际月付">{ep ? <><b class="num">{yuan(ep.price)}</b><span class="cell-sub">{ep.pkg.name}</span></> : <em class="pending">暂无</em>}</td>
+            <td class="r" data-label="月付对应流量">{ep?.trafficGB != null ? `${gb(ep.trafficGB)}/月` : <em class="pending">暂无</em>}</td>
+            <td class="r" data-label="年付折月价">{ep?.yearlyMonthly != null ? <><span>{yuan(ep.yearlyMonthly)}</span><span class="cell-sub">年付 {yuan(ep.yearly)}</span></> : <em class="pending">无年付</em>}</td>
+            <td class="r" data-label="每 GB 成本">{ep?.perGB != null ? perGB(ep.perGB) : <em class="pending">暂无</em>}</td>
+            <td data-label="线路类型"><span class="tags">{a.lineTypes.map((l) => <span class="tag">{l}</span>)}</span></td>
+            <td class="r ed-act">{link ? <a class="btn btn--sm" {...link}>访问官网<Icon name="arrow-up-right" size={13} /></a> : <span class="small muted">链接缺失</span>}</td>
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+</div>
+<p class="small muted ed-note">每 GB 成本与年付折月价均按同一入门套餐计算（例如月付 ¥20、每月 100 GB 的套餐，每 GB 成本为 ¥0.200）。价格已核实；线路与流量规则来自品牌资料，仍待核实。「访问官网」为推广链接，详见<a href="/disclosure/">商业关系披露</a>。</p>

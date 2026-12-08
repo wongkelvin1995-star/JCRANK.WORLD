@@ -1,0 +1,83 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import RankingTable from '../../components/RankingTable.astro';
+import Icon from '../../components/Icon.astro';
+import { SITE } from '../../config/site';
+import { editorialOrder, rankings, meta, editorial, history, METHOD_VERSION, MIN_COMPLETENESS, dateZh, bySlug, VERIFY } from '../../lib/data';
+import { INDEXABLE, RANK_TOPICS, type RankTopic } from '../../lib/routes';
+
+const rows = editorialOrder();
+const pending = editorial.list.filter((e) => !e.listed);
+const jsonld = [{
+  '@type': 'ItemList', name: '机场排行榜（编辑推荐顺序）', numberOfItems: rows.length,
+  itemListElement: rows.map((a, i) => ({ '@type': 'ListItem', position: i + 1, name: a.nameZh, url: `${SITE.url}/brands/${a.slug}/` })),
+}];
+---
+<Base
+  title={`2026机场排行榜：机场排名与机场排行，${rows.length}家机场套餐横向比较 | 机场排行`}
+  description={`2026机场排行榜收录${rows.length}家机场品牌，按套餐价格、每GB成本、月流量、线路类型与节点覆盖整理机场排名，支持预算、流量、地区与客户端筛选，价格资料已核实，并公开排名规则与专项排行。`}
+  path="/rankings/"
+  noindex={!INDEXABLE.rankings}
+  crumbs={[{ name: '机场排行榜' }]}
+  jsonld={jsonld}
+>
+  <PageHead
+    eyebrow="2026 AIRPORT RANKING & RECOMMENDATIONS"
+    title="2026机场推荐｜机场排行榜与机场排名"
+    lead={`2026年有哪些值得关注的机场？本站汇总${rows.length}家机场品牌，围绕套餐价格、流量额度、网络线路、节点覆盖、客户端兼容性及不同使用需求，整理2026机场推荐名单与机场排行榜。`}
+  >
+    <p class="lead" style="margin-top:10px">无论您正在寻找高性价比机场、低价入门机场、大流量机场，还是关注长期使用体验的专线机场，均可通过本站的机场排名、套餐筛选与品牌资料进行横向比较，了解不同机场的核心优势与使用条件，选择更符合自身预算与网络需求的服务。</p>
+    <ul class="head-stats" aria-label="资料统计">
+      <li><Icon name="database" size={15} /><span>收录品牌</span><b>{rows.length} 家</b></li>
+      <li class="head-stats--ok" title={`${VERIFY.prices.by}，${dateZh(VERIFY.prices.confirmedAt)}；${VERIFY.prices.note}`}><Icon name="badge-check" size={15} /><span>价格资料</span><b>已核实</b></li>
+      <li><Icon name="calendar" size={15} /><span>资料更新</span><b>{dateZh(meta.lastDataUpdate) ?? '暂无'}</b></li>
+      <li><Icon name="scale" size={15} /><span>排名规则</span><b><a href="/methodology/">{METHOD_VERSION}</a></b></li>
+    </ul>
+  </PageHead>
+
+  <section class="section" style="padding-top:28px">
+    <div class="wrap stack">
+      <div class="notice notice--gold">
+        <Icon name="info" />
+        <p><strong>阅读说明：</strong>默认顺序为编辑推荐顺序（编辑选择，不影响评分）。综合评分要求稳定性、测速与性价比三项核心维度同时达到最低样本标准，且数据完整度不低于 {MIN_COMPLETENESS}%；目前进入综合评分榜的品牌为 {rankings.composite.length} 个；其余品牌在「评分」列显示<a href="/methodology/#reference-score">资料参考分</a>，它只依据品牌公开资料中的性价比、节点覆盖、客户端与售后透明度计算，不含稳定性与测速，不等同于综合评分。表中价格已由站长于 {dateZh(VERIFY.prices.confirmedAt)} 确认核实；流量规则、节点、线路与客户端等资料来自品牌公开资料，仍为「待核实」。「访问官网」均为推广链接（rel="sponsored"），每个品牌只绑定一个链接。</p>
+      </div>
+      <RankingTable rows={rows} id="full" caption="机场排行榜：全部收录品牌" />
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="wrap grid">
+      <div class="span-6">
+        <SectionHead title="综合评分榜" eyebrow="Airport Rank Score" desc="按 Airport Rank Score 计算的正式排名。" />
+        {rankings.composite.length ? (
+          <ol>{rankings.composite.map((r) => <li><a href={`/brands/${r.slug}/`}>{bySlug(r.slug)?.nameZh}</a> · {r.score}</li>)}</ol>
+        ) : (
+          <div class="notice"><Icon name="clock" /><p>暂无品牌满足综合评分条件。稳定性维度需要至少 14 天连续可用性观测，测速维度需要至少 6 条记录（覆盖 3 个日期、含 2 条晚高峰）。样本达标后系统自动计算并保存快照，不会以编辑顺序代替评分。</p></div>
+        )}
+        <p class="small muted" style="margin-top:12px">{history.length < 2 ? '排名历史记录尚未形成。' : `已保存 ${history.length} 期快照。`}</p>
+      </div>
+      <div class="span-6">
+        <SectionHead title="专项排行榜" eyebrow="By Single Metric" desc="按单一可核查指标排序。" />
+        <div class="stack">
+          {(Object.keys(RANK_TOPICS) as RankTopic[]).map((t) => (
+            <a class="card card-link card--flat row between" style="padding:14px 16px" href={`/rankings/${t}/`}>
+              <span><b style="color:var(--navy)">{RANK_TOPICS[t].title}</b><span class="cell-sub">{RANK_TOPICS[t].list.length ? `${RANK_TOPICS[t].list.length} 个品牌` : '样本积累中'}</span></span>
+              <Icon name="arrow-right" />
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {pending.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <SectionHead title="待收录品牌" desc="以下品牌已列入编辑推荐顺序，但尚未提供品牌资料，因此不生成研究页面。" level={2} />
+        <div class="tags">{pending.map((p) => <span class="tag">{p.position}. {p.nameZh}</span>)}</div>
+      </div>
+    </section>
+  )}
+</Base>

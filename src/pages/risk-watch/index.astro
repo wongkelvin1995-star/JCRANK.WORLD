@@ -1,0 +1,572 @@
+---
+// 机场风险观察中心（/risk-watch/）
+// 所有事件与统计均来自 data/risk/archive.json（src/lib/risk.ts 计算），不包含任何实时监控、在线率或探针数据。
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import FaqList from '../../components/FaqList.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { SITE } from '../../config/site';
+import { riskRecords, riskStats, riskYear, RISK_STATUS, VERIFICATION, type RiskRecord, type RiskStatusCode } from '../../lib/risk';
+import { riskPosts, card, postUrl } from '../../lib/content';
+import { INDEXABLE } from '../../lib/routes';
+
+const TITLE = '跑路机场名单2026：机场停运记录与风险预警 - 机场排行';
+const DESC = '2026机场跑路名单与风险观察中心，整理公开机场停运事件、服务失联记录、运营异常反馈及历史风险档案，提供机场购买避坑、虚假官网识别、套餐预付风险和消费者止损指南。';
+const H1 = '机场风险观察｜跑路机场名单与停运记录';
+const SUB = '机场排行风险观察中心持续整理公开的机场停运事件、服务异常、历史风险记录及消费者反馈，帮助读者了解机场运营风险、识别异常信号、减少错误购买及长期预付可能造成的损失。';
+
+const posts = await riskPosts();
+const postTitle = new Map(posts.map((p) => [postUrl(p), p.e.data.title]));
+
+const years = Object.keys(riskStats.byYear).map(Number).sort((a, b) => b - a);
+const STATUS_CODES = Object.keys(RISK_STATUS) as RiskStatusCode[];
+const statusCount = (c: RiskStatusCode) => riskRecords.filter((r) => r.eventType === c).length;
+
+const toneClass = (tone: string) => (tone === 'risk' ? 'rw-tag--severe' : tone === 'warn' ? 'rw-tag--warn' : tone === 'ok' ? 'rw-tag--ok' : 'rw-tag--neutral');
+const ym = (s: string) => { const [y, m, d] = s.split('-'); return d ? `${y}年${+m}月${+d}日` : m ? `${y}年${+m}月` : `${y}年`; };
+const shortDate = (r: RiskRecord) => (r.eventDatePrecision === 'range' ? `${ym(r.eventDate)}前后` : ym(r.eventDate));
+const searchText = (r: RiskRecord) => [r.id, r.brandName, ...r.aliases, ...r.historicalDomain.map((d) => d.domain)].join(' ').toLowerCase();
+const attrs = (r: RiskRecord) => ({ 'data-rw-item': '', 'data-search': searchText(r), 'data-year': String(riskYear(r)), 'data-status': r.eventType });
+
+// 时间线：按年份分组，年内按时间先后
+const timelineYears = [...years].sort((a, b) => a - b).map((y) => ({ y, items: riskRecords.filter((r) => riskYear(r) === y).sort((a, b) => a.eventDate.localeCompare(b.eventDate)) }));
+
+const pendingTotal = riskStats.notCrossChecked + riskStats.pendingFeedback;
+const STATS = [
+  { n: riskStats.total, l: '收录风险事件', s: '历史档案总数' },
+  ...years.map((y) => ({ n: riskStats.byYear[y], l: `${y}年事件`, s: '按事件发生年份' })),
+  { n: riskStats.announced, l: '公告停运', s: 'A 类：有运营方公告' },
+  { n: riskStats.community, l: '社区报告停服', s: 'C 类：本站未独立核实' },
+  { n: pendingTotal, l: '待核实', s: '单一来源、部分核对或待核实反馈' },
+  { n: riskStats.resolved, l: '已恢复 / 已处理', s: 'F、G 类' },
+];
+
+const SIGNALS = [
+  { t: '公告渠道长期停更', how: '官方频道或官网公告超过数周没有任何更新，过去保持规律更新的尤其值得注意。', mean: '运营方可能已减少投入，或在回避与用户沟通。', act: '暂停续费长周期，主动在官方渠道询问服务安排。' },
+  { t: '官网频繁失联或更换入口', how: '短期内多次更换官网地址，或官网长时间无法打开且没有说明。', mean: '可能是入口受到封锁，也可能是运营不稳定的早期表现。', act: '只从原官方渠道获取新地址，不通过搜索或群聊链接登录。' },
+  { t: '客服与工单回应明显变慢', how: '工单从当天回复变为数天甚至数周无人处理，用户群长期禁言。', mean: '维护人员减少或运营方已无意继续服务。', act: '记录提交时间，停止任何新的付款。' },
+  { t: '可用节点持续减少', how: '节点数量逐月减少、可用地区收缩，且没有说明原因。', mean: '资源投入下降，服务质量可能继续恶化。', act: '准备低成本备用方案，避免在此时续费年付。' },
+  { t: '只推长期预付的大幅促销', how: '频繁推出只适用于年付、多年付或大额不限时流量包的折扣。', mean: '可能是在短期内集中回笼资金。', act: '问自己“没有折扣是否仍会年付”，首购仍选月付。' },
+  { t: '支付方式突然变化', how: '常用支付方式下线，只保留难以申请争议处理的付款渠道。', mean: '支付渠道受限，事后维权难度显著上升。', act: '优先保留可申请争议处理的支付方式，不接受私下转账。' },
+  { t: '来源不明的迁移通知', how: '群聊或私信流传“账户已迁移到新平台”的通知，官方渠道查不到。', mean: '发出方无法核实，可能是仿冒或导流。', act: '不在新平台登录、充值或提交原账号信息。' },
+  { t: '官方渠道集体沉默', how: '节点、官网、客服与公告渠道同时异常，且超过一周没有任何说明。', mean: '这是最接近停运的信号组合，单项异常不能作此判断。', act: '停止续费并开始保存证据，参阅止损指南。' },
+];
+
+const CHECKS = [
+  { t: '官网地址来自官方渠道，并已保存书签', a: '先从官方公告渠道或注册邮件确认官网地址并保存书签，不使用搜索广告与群聊中的链接。' },
+  { t: '能找到持续更新的官方公告渠道', a: '购买前找到官方公告渠道并查看最近三个月的更新记录；找不到公告渠道时，先不要付款。' },
+  { t: '首次购买选择月付或最小套餐', a: '首次购买请改选月付或最小套餐，把第一个月当作验证期，稳定后再逐步延长周期。' },
+  { t: '没有购买大额不限时流量包', a: '大额不限时流量包在停运时损失上限最高，首次购买时建议避免。' },
+  { t: '已阅读服务条款与退款规则', a: '付款前阅读服务条款中的退款规则，确认退款条件与时限，并保存一份截图。' },
+  { t: '使用可申请争议处理的支付方式', a: '尽量选择可申请争议处理的支付方式，不接受私下转账或无法追溯的付款要求。' },
+  { t: '机场账号使用独立密码', a: '为机场账号设置独立密码，不与邮箱、支付等重要账号重复，降低仿冒站点带来的风险。' },
+  { t: '已在本站风险档案中查询该品牌及相近名称', a: '在本页搜索框中查询品牌名称、别名及名称相近的品牌，确认没有相关风险记录，同时注意区分同名或相近名称。' },
+  { t: '已用试用或首月验证常用时段的连接', a: '在自己常用的时段与网络环境下验证连接，再决定是否继续使用，不要只依赖他人的测速结果。' },
+  { t: '已在本地保存订单号与付款记录', a: '在本地保存订单号与付款凭证，以备日后申请退款或说明情况；这些资料不要公开发布。' },
+];
+
+const FAKE_TYPES = [
+  { t: '仿冒官网', f: '名称与界面相似，域名后缀或拼写不同', r: '骗取付款或账号密码' },
+  { t: '未经核实的“镜像站”', f: '自称备用入口，但官方渠道查不到', r: '无法确认运营方，付款无保障' },
+  { t: '导流站', f: '标题自称某机场官网，链接指向其他服务', r: '借用品牌名称引流推广' },
+  { t: '钓鱼站', f: '仿造登录页或支付页', r: '窃取账号密码与支付信息' },
+  { t: '易手的旧域名', f: '停运机场的原官网到期后由他人持有', r: '页面与原服务无关，登录可能泄露密码' },
+];
+
+const REFUND_STEPS = [
+  { t: '先确认是否真的停运', d: '按“本地网络、客户端、订阅”的顺序排查，再查看官网与官方公告渠道。记录异常开始的时间，72 小时内以观察和联系客服为主。' },
+  { t: '停止续费并取消自动扣款', d: '异常持续且官方沉默时，立即停止任何续费，检查支付渠道中是否存在自动续费并取消。' },
+  { t: '保存证据', d: '在本地保存订单号、付款凭证、套餐页面、公告与客服沟通记录，并注明截图时间。不要把这些资料公开发布到社区。' },
+  { t: '通过原官方渠道申请退款', d: '在官网工单、注册邮箱或官方公告渠道提交退款申请，写清订单号与剩余服务期，保存提交记录。' },
+  { t: '按支付方式规则申请争议处理', d: '运营方无回应时，可按所用支付方式的规则申请争议处理或投诉。不同渠道的时限与条件不同，请以其官方说明为准。' },
+  { t: '警惕“补偿”“迁移”类二次诈骗', d: '停运后出现的“补偿入口”“新官网”“迁移余额”页面，只在原官方渠道能查到时才可信；不要为“恢复服务”再次付款。' },
+  { t: '更换密码并清理旧订阅', d: '如机场账号密码在其他网站重复使用，尽快修改；在客户端删除指向旧地址的订阅。' },
+  { t: '更换服务时重新从月付开始', d: '选择替代服务时同样从月付开始验证，不因急于恢复使用而直接购买年付。' },
+];
+
+const FAQ = [
+  { q: '什么是跑路机场？', a: '“跑路机场”是用户对一类停运情形的俗称：机场在收取预付费用后停止提供服务，没有按承诺完成退款、补偿或迁移，官网、客服与公告渠道往往同时失联。本站档案不直接使用这一说法，而是按公告停运、失联停服、社区报告停服等事实状态分别记录，并单独标注核实程度。' },
+  { q: '机场发布停运公告就代表跑路吗？', a: '不一定。提前发布停运公告、说明剩余服务期并给出退款或迁移安排，是相对负责任的退出方式。是否损害用户权益，要看公告之后的退款与迁移是否兑现。本站将这类事件记为“公告停运”，并持续跟进退款与迁移状态，不会因为一则公告就作负面定性。' },
+  { q: '如何判断机场是否停止运营？', a: '可以同时观察四个方面：节点是否持续多日全部失效、官网与用户面板能否访问、客服与工单是否回应、官方公告渠道是否有说明。单一现象往往只是故障或维护；当上述多项同时异常，并且超过一周没有任何官方说明时，才应按停运处理并开始止损。' },
+  { q: '机场节点全部失效怎么办？', a: '先排除本地原因：切换网络、更新客户端、重新获取订阅，并查看套餐是否到期、流量是否用完。随后检查官网与官方公告渠道是否有维护或更换入口的说明。记录失效开始的时间，72小时后仍无说明应停止续费并保存证据，一周以上且客服失联则按停运处理。' },
+  { q: '机场官网打不开是否代表跑路？', a: '不代表。官网打不开可能是域名被封锁、更换地址、服务器维护或本地网络问题，很多机场会准备备用入口并通过公告渠道通知。只有官网、节点、客服与公告渠道同时长期失效，才构成停运的信号。此时也不要通过搜索结果或群聊链接寻找所谓的新官网。' },
+  { q: '机场跑路后还能申请退款吗？', a: '可以尝试，但能否成功取决于支付方式以及运营方是否仍有回应。应先保存订单号、付款凭证、公告与沟通记录，再通过原官方渠道提交退款申请；使用支持争议处理的支付方式时，可按其规则申请。公开事件中多数停运机场没有兑现退款，因此事前控制预付周期更为关键。' },
+  { q: '为什么首次购买机场建议选择短周期套餐？', a: '首次购买时，用户还没有任何依据判断服务商能否稳定运营一整年。月付把潜在损失控制在一个月以内；年付虽然便宜一到两成，但折扣只有在服务运行满一年时才真正兑现。公开停运事件中，损失最大的往往是刚完成长期预付的用户，因此付费周期应随确定性逐步延长。' },
+  { q: '运营多年的机场是否也存在停运风险？', a: '存在。本站风险档案中有多个停运品牌自述或被记录运营了三年以上，停运前不少用户也认为它们很稳定。运营年限说明过去的持续投入，但成本、渠道、资源与团队的变化都可能改变经营状况。对老牌机场同样应坚持月付验证、避免大额预付，并留意它相对于自身过去的变化。' },
+  { q: '如何识别虚假机场官网？', a: '官网地址应以注册时使用的地址、官方公告渠道或已保存的书签为准，不通过搜索广告、群聊或私信中的链接登录。核对域名拼写与后缀是否完全一致，警惕要求验证账号、领取补偿、迁移余额或重新付款的页面。停运机场的旧域名可能已被他人持有，不应再在上面登录。' },
+  { q: '机场排行榜是否代表绝对安全？', a: '不代表。排行榜基于价格、测速与节点资料等过去的观察，而停运属于突发变化，任何排名都不能排除未来停运的可能。本站只对经充分核实的停运事件调整推荐资格，未经证实的线索不影响评分与排名。读者应把排名当作参考，同时控制预付周期并持续关注运营信号。' },
+  { q: '如何向本站提交机场风险线索？', a: '可通过联系页面的资料更正渠道提交，写明品牌名称、官网地址、异常开始时间与公开来源链接。提交截图前请先脱敏，遮盖订单号、邮箱、订阅地址、付款记录及其他个人资料。本站按核实流程处理线索：单一线索先标为待核实反馈，不会直接作为停运结论公开。' },
+  { q: '机场恢复运营后风险记录是否会更新？', a: '会更新。有可核实的证据显示服务恢复后，记录状态改为“已恢复运营”，原有记录、来源与状态修改历史全部保留，并注明恢复时间与依据。运营方提供有效回应或澄清的，标为“已处理或已澄清”。品牌方可通过纠错渠道提交材料，本站核对后在记录中注明。' },
+];
+
+const NAV = [
+  ['#stats', '数据概览'], ['#archive', '风险档案'], ['#records', '事件详情'], ['#timeline', '时间线'], ['#standards', '状态标准'],
+  ['#signals', '异常信号'], ['#checklist', '购买前自查'], ['#fake-sites', '虚假官网'], ['#refund', '止损指南'], ['#research', '风险研究'], ['#faq', '常见问题'], ['#report', '提交线索'],
+];
+
+const LINKS = [
+  ['/rankings/', '机场排行榜', '综合评分与排名规则'], ['/2026/', '2026机场推荐', '年度推荐与选择建议'], ['/brands/', '品牌资料库', '收录品牌的资料与状态'],
+  ['/compare/', '机场对比', '价格、节点与条款对比'], ['/speedtests/', '测速记录', '本站测速数据与方法'], ['/articles/', '原创研究', '20 篇原创研究文章'],
+  ['/guides/airport-buying-risk-guide/', '机场购买避坑指南', '购买前的完整核查方法'], ['/contact/', '联系与纠错', '提交线索、回应与更正'],
+];
+
+const jsonld = [
+  {
+    '@type': 'ItemList', name: '机场风险事件档案', numberOfItems: riskRecords.length,
+    itemListElement: riskRecords.map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: `${r.id} ${r.brandName}：${RISK_STATUS[r.eventType].label}（${shortDate(r)}）`, url: `${SITE.url}/risk-watch/#${r.id}` })),
+  },
+  {
+    '@type': 'ItemList', name: '机场风险研究专题', numberOfItems: posts.length,
+    itemListElement: posts.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.e.data.title, url: `${SITE.url}${postUrl(p)}` })),
+  },
+  { '@type': 'FAQPage', mainEntity: FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+<Base title={TITLE} description={DESC} path="/risk-watch/" noindex={!INDEXABLE.riskWatch} crumbs={[{ name: '风险观察' }]} jsonld={jsonld} modified={riskStats.lastReviewedAt ?? undefined}>
+<div class="rw">
+  <!-- 1. Hero -->
+  <header class="page-head rw-hero">
+    <div class="wrap">
+      <div class="eyebrow rw-en">AIRPORT RISK INTELLIGENCE CENTER</div>
+      <h1>{H1}</h1>
+      <p class="lead">{SUB}</p>
+      <div class="meta-line">
+        <span><Icon name="archive" size={14} />历史档案 {riskStats.total} 条</span>
+        <span><Icon name="link" size={14} />公开来源 {riskStats.sources} 个</span>
+        <span><Icon name="calendar-check" size={14} />最近核对 {riskStats.lastReviewedAt}</span>
+        <span><Icon name="shield-alert" size={14} />本站已独立核实 {riskStats.independentlyVerified} 条</span>
+      </div>
+      <nav class="rw-jump" aria-label="本页目录">{NAV.map(([h, t]) => <a href={h}>{t}</a>)}</nav>
+    </div>
+  </header>
+
+  <!-- 2. 数据统计 -->
+  <section class="section rw-sec" id="stats" aria-labelledby="h-stats">
+    <div class="wrap">
+      <h2 id="h-stats">风险档案数据概览</h2>
+      <div class="rw-stats">
+        {STATS.map((s) => <div><b>{s.n}</b><span>{s.l}</span><small>{s.s}</small></div>)}
+      </div>
+      <p class="rw-note">以上数字由本页风险档案自动统计，截至 {riskStats.lastReviewedAt}。本站没有对任何机场进行实时监控或在线率探测，统计反映的是历史事件档案，而不是机场当前的运行状态。</p>
+    </div>
+  </section>
+
+  <!-- 3. 免责声明与数据说明 -->
+  <section class="section section--alt rw-sec" id="notes" aria-labelledby="h-notes">
+    <div class="wrap rw-two">
+      <div>
+        <h2 id="h-notes">免责声明与数据说明</h2>
+        <ul class="rw-list">
+          <li>档案只收录有公开来源可查的历史事件，每条记录注明原始来源、事件时间与检索时间。</li>
+          <li><b>事实状态</b>（发生了什么）与<b>核实状态</b>（本站有多确定）分开标注。截至 {riskStats.lastReviewedAt}，档案中没有任何一条记录标为“本站已独立核实”。</li>
+          <li>未经证实的投诉不被认定为停运，档案中也不对任何事件使用“跑路”作为结论；页面标题中的“跑路”是读者的常用检索说法。</li>
+          <li>节点短期故障、正常维护、更换域名与套餐政策调整，不被单独视为停运。</li>
+          <li>本页不提供任何购买入口；商业推荐品牌与非商业品牌采用同一套核实标准。</li>
+          <li>本页内容为公开资料整理与一般信息，不构成法律或财务建议。</li>
+        </ul>
+      </div>
+      <div>
+        <h3>每条记录包含的字段</h3>
+        <dl class="rw-fields">
+          <div><dt>原始来源</dt><dd>来源标题、发布方、类型与链接</dd></div>
+          <div><dt>事件时间</dt><dd>按资料精度标注为日期、月份或区间</dd></div>
+          <div><dt>检索时间</dt><dd>本站访问并核对来源的日期</dd></div>
+          <div><dt>独立核实时间</dt><dd>本站完成独立核实的日期；未完成时注明</dd></div>
+          <div><dt>运营方回应</dt><dd>运营方公告或对本站的回应</dd></div>
+          <div><dt>退款或迁移状态</dt><dd>是否有退款、补偿或迁移安排及进展</dd></div>
+          <div><dt>状态修改记录</dt><dd>每次状态变更的日期与原因</dd></div>
+          <div><dt>纠错或撤回记录</dt><dd>根据更正材料作出的修改或撤回</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4–6. 搜索、筛选与档案表 -->
+  <section class="section rw-sec" id="archive" aria-labelledby="h-archive">
+    <div class="wrap">
+      <h2 id="h-archive">2024—2026 机场停运与风险事件档案</h2>
+      <p class="rw-desc">按品牌名称、别名或历史域名搜索，并可按年份与事实状态筛选。筛选同时作用于下方的档案表与事件详情。</p>
+      <form class="rw-filter" id="rw-filter" role="search" onsubmit="return false">
+        <label class="rw-field rw-field--q">
+          <span>搜索品牌</span>
+          <input type="search" id="rw-q" placeholder="输入品牌名称、别名或历史域名" autocomplete="off" />
+        </label>
+        <label class="rw-field">
+          <span>年份</span>
+          <select id="rw-year">
+            <option value="">全部年份</option>
+            {years.map((y) => <option value={String(y)}>{y}年（{riskStats.byYear[y]}）</option>)}
+          </select>
+        </label>
+        <label class="rw-field">
+          <span>事实状态</span>
+          <select id="rw-status">
+            <option value="">全部状态</option>
+            {STATUS_CODES.map((c) => <option value={c}>{c} {RISK_STATUS[c].label}（{statusCount(c)}）</option>)}
+          </select>
+        </label>
+        <button type="reset" class="btn btn--ghost btn--sm" id="rw-reset">清除筛选</button>
+      </form>
+      <p class="rw-count" id="rw-count" aria-live="polite">共 {riskStats.total} 条记录</p>
+
+      <div class="rw-table-wrap">
+        <table class="rw-table">
+          <caption class="sr-only">机场风险事件档案表</caption>
+          <thead><tr><th scope="col">编号</th><th scope="col">品牌</th><th scope="col">事件时间</th><th scope="col">事实状态</th><th scope="col">核实状态</th><th scope="col">证据类型</th><th scope="col">最近核对</th><th scope="col">档案</th></tr></thead>
+          <tbody>
+            {riskRecords.map((r) => (
+              <tr {...attrs(r)}>
+                <td data-label="编号" class="rw-id">{r.id}</td>
+                <td data-label="品牌"><b>{r.brandName}</b>{r.aliases.length > 0 && <small class="rw-alias">别名：{r.aliases.join('、')}</small>}</td>
+                <td data-label="事件时间">{shortDate(r)}</td>
+                <td data-label="事实状态"><span class:list={['rw-tag', toneClass(RISK_STATUS[r.eventType].tone)]}>{r.eventType} {RISK_STATUS[r.eventType].label}</span></td>
+                <td data-label="核实状态"><span class:list={['rw-tag', toneClass(VERIFICATION[r.verificationStatus].tone)]}>{VERIFICATION[r.verificationStatus].label}</span></td>
+                <td data-label="证据类型">{r.evidenceType.join('、')}</td>
+                <td data-label="最近核对">{r.lastReviewedAt}</td>
+                <td data-label="档案"><a href={`#${r.id}`}>查看详情</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="rw-empty" id="rw-empty" hidden>
+        <Icon name="search-x" />
+        <div>
+          <p><b>档案中没有符合条件的记录。</b></p>
+          <p>没有记录不代表该品牌没有风险，可能只是本站尚未收到或核实相关线索。请注意区分名称相近的品牌，并继续遵循月付验证、控制预付的原则。如掌握可核对的公开资料，可通过<a href="/contact/#correction">联系与纠错</a>提交。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. 事件详情 -->
+  <section class="section section--alt rw-sec" id="records" aria-labelledby="h-records">
+    <div class="wrap">
+      <h2 id="h-records">风险事件详情</h2>
+      <p class="rw-desc">每条记录列出事件经过、来源、运营方回应、退款或迁移状态与状态修改记录。历史域名仅以文字记录，用于核对身份，请勿访问或登录。</p>
+      <div class="rw-cards">
+        {riskRecords.map((r) => (
+          <article class="rw-card" id={r.id} {...attrs(r)} aria-labelledby={`t-${r.id}`}>
+            <header class="rw-card__head">
+              <span class="rw-id">{r.id}</span>
+              <h3 id={`t-${r.id}`}>{r.brandName}{r.aliases.length > 0 && <small>（{r.aliases.join('、')}）</small>}</h3>
+              <div class="rw-tags">
+                <span class:list={['rw-tag', toneClass(RISK_STATUS[r.eventType].tone)]}>事实状态：{RISK_STATUS[r.eventType].label}</span>
+                <span class:list={['rw-tag', toneClass(VERIFICATION[r.verificationStatus].tone)]}>核实状态：{VERIFICATION[r.verificationStatus].label}</span>
+              </div>
+            </header>
+            <p class="rw-card__summary">{r.eventSummary}</p>
+            {r.identityNote && <p class="rw-identity"><Icon name="info" size={15} />{r.identityNote}</p>}
+            <dl class="rw-kv">
+              <div><dt>事件时间</dt><dd>{r.eventDateText}</dd></div>
+              <div><dt>证据类型</dt><dd>{r.evidenceType.join('、')}</dd></div>
+              <div><dt>独立核实时间</dt><dd>{r.verificationStatus === 'independently_verified' ? r.lastReviewedAt : '尚未独立核实'}</dd></div>
+              <div><dt>运营方回应</dt><dd>{r.operatorResponse ?? '未见运营方对本站或公开渠道的回应。'}</dd></div>
+              <div><dt>退款或迁移状态</dt><dd>{r.refundStatus ?? '待核实'}</dd></div>
+              <div><dt>当前处理状态</dt><dd>{r.resolutionStatus ?? '待核实'}</dd></div>
+              {r.historicalDomain.length > 0 && (
+                <div><dt>历史域名</dt><dd>
+                  <ul class="rw-domains">{r.historicalDomain.map((d) => <li><code>{d.domain}</code><span>{d.basis}；{d.note}</span></li>)}</ul>
+                </dd></div>
+              )}
+            </dl>
+            {r.timeline.length > 0 && (
+              <div class="rw-block">
+                <h4>事件时间线</h4>
+                <ol class="rw-mini-tl">{r.timeline.map((t) => <li><time>{t.date}</time><span>{t.text}</span></li>)}</ol>
+              </div>
+            )}
+            <div class="rw-block">
+              <h4>原始来源</h4>
+              <ul class="rw-sources">
+                {r.evidenceSources.map((s) => (
+                  <li>
+                    <a href={s.url} rel="nofollow noopener" target="_blank">{s.title}<Icon name="external-link" size={13} /></a>
+                    <span>{s.publisher} · {s.kind} · 检索时间 {s.retrievedAt}</span>
+                    {s.note && <span class="rw-src-note">{s.note}</span>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div class="rw-block">
+              <h4>状态修改记录</h4>
+              <ul class="rw-history">{r.statusHistory.map((h) => <li><time>{h.date}</time><b>{RISK_STATUS[h.status].label}</b><span>{h.note}</span></li>)}</ul>
+              <p class="rw-muted">纠错或撤回记录：暂无。</p>
+            </div>
+            <div class="rw-block">
+              <h4>给读者的建议</h4>
+              <ul class="rw-advice">{r.consumerAdvice.map((a) => <li>{a}</li>)}</ul>
+            </div>
+            {r.relatedArticles.length > 0 && (
+              <p class="rw-related">相关研究：{r.relatedArticles.map((u, i) => <>{i > 0 && '；'}<a href={u}>{postTitle.get(u) ?? u}</a></>)}</p>
+            )}
+            <p class="rw-card__foot">最近核对 {r.lastReviewedAt} · 品牌方或读者如有更正材料，请经<a href="/contact/#correction">联系与纠错</a>提交</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. 时间线 -->
+  <section class="section rw-sec" id="timeline" aria-labelledby="h-timeline">
+    <div class="wrap">
+      <h2 id="h-timeline">2024—2026 风险事件时间线</h2>
+      <p class="rw-desc">按事件发生时间排列。区间型事件以用户反映的全面不可用时间为准，具体以各记录中的说明为准。</p>
+      <div class="rw-timeline">
+        {timelineYears.map((g) => (
+          <div class="rw-tl-year">
+            <h3>{g.y}年<small>{g.items.length} 起</small></h3>
+            <ol>
+              {g.items.map((r) => (
+                <li>
+                  <time>{shortDate(r)}</time>
+                  <a href={`#${r.id}`}><b>{r.brandName}</b></a>
+                  <span class:list={['rw-tag', toneClass(RISK_STATUS[r.eventType].tone)]}>{RISK_STATUS[r.eventType].label}</span>
+                  <span class="rw-muted">{VERIFICATION[r.verificationStatus].label}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. 状态分类标准 -->
+  <section class="section section--alt rw-sec" id="standards" aria-labelledby="h-standards">
+    <div class="wrap">
+      <h2 id="h-standards">风险状态分类标准</h2>
+      <p class="rw-desc">每条记录同时标注事实状态与核实状态。只有经本站独立核实、证据充分的事件，才可能标为“失联停服”。</p>
+      <div class="rw-two">
+        <div>
+          <h3>事实状态（A—G）</h3>
+          <ul class="rw-std">
+            {STATUS_CODES.map((c) => <li><span class:list={['rw-tag', toneClass(RISK_STATUS[c].tone)]}>{c} {RISK_STATUS[c].label}</span><p>{RISK_STATUS[c].desc}</p><small>档案中 {statusCount(c)} 条</small></li>)}
+          </ul>
+        </div>
+        <div>
+          <h3>核实状态</h3>
+          <ul class="rw-std">
+            {(Object.keys(VERIFICATION) as (keyof typeof VERIFICATION)[]).map((k) => <li><span class:list={['rw-tag', toneClass(VERIFICATION[k].tone)]}>{VERIFICATION[k].label}</span><p>{VERIFICATION[k].desc}</p><small>档案中 {riskRecords.filter((r) => r.verificationStatus === k).length} 条</small></li>)}
+          </ul>
+          <div class="rw-callout">
+            <h4>与排名的关系</h4>
+            <p>只有经充分核实的公告停运或失联停服，才会调整品牌的推荐资格；社区报告与待核实反馈不影响评分与排名。截至 {riskStats.lastReviewedAt}，档案中的 {riskStats.total} 起事件均不涉及本站品牌资料库收录的品牌。详见<a href="/risk-watch/ranking-closed-brand-policy/">机场排行榜如何处理停运品牌</a>。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. 八大异常信号 -->
+  <section class="section rw-sec" id="signals" aria-labelledby="h-signals">
+    <div class="wrap">
+      <h2 id="h-signals">机场跑路预警：八大运营异常信号</h2>
+      <p class="rw-desc">以下信号来自公开停运事件中反复出现的情形。单个信号在正常运营的机场中也可能出现，应结合持续时间与多项信号综合判断。</p>
+      <div class="rw-signals">
+        {SIGNALS.map((s, i) => (
+          <div class="rw-signal">
+            <h3><span>{String(i + 1).padStart(2, '0')}</span>{s.t}</h3>
+            <dl>
+              <div><dt>识别方法</dt><dd>{s.how}</dd></div>
+              <div><dt>风险含义</dt><dd>{s.mean}</dd></div>
+              <div><dt>建议操作</dt><dd>{s.act}</dd></div>
+            </dl>
+          </div>
+        ))}
+      </div>
+      <div class="rw-compare">
+        <div>
+          <h3><Icon name="wrench" size={18} />通常属于正常网络故障</h3>
+          <ul class="rw-list">
+            <li>晚高峰变慢、少数节点超时；</li>
+            <li>官方提前公告的维护，并给出恢复时间；</li>
+            <li>入口受封锁后通过公告更换地址；</li>
+            <li>套餐价格或政策调整，并有正式说明；</li>
+            <li>换网络、更新客户端或订阅后即恢复。</li>
+          </ul>
+        </div>
+        <div>
+          <h3><Icon name="triangle-alert" size={18} />更接近运营风险</h3>
+          <ul class="rw-list">
+            <li>节点、官网与客服同时长期失效；</li>
+            <li>官方渠道超过一周没有任何说明；</li>
+            <li>恢复后客服仍无回应、用户群持续禁言；</li>
+            <li>异常期间推出长期预付促销；</li>
+            <li>出现来源不明的迁移或补偿通知。</li>
+          </ul>
+        </div>
+      </div>
+      <p class="rw-more">延伸阅读：<a href="/risk-watch/how-to-tell-airport-closure/">如何判断机场是否跑路</a> · <a href="/risk-watch/nodes-down-vs-closure/">节点全部失效如何区分故障与停运</a></p>
+    </div>
+  </section>
+
+  <!-- 11. 购买前自查 -->
+  <section class="section section--alt rw-sec" id="checklist" aria-labelledby="h-checklist">
+    <div class="wrap rw-two">
+      <div>
+        <h2 id="h-checklist">机场购买前风险自查清单</h2>
+        <p class="rw-desc">逐项勾选已经完成的检查，下方会给出尚未完成项目的建议。这是一份购买习惯检查，不评估任何机场的停运概率，也不会保存或上传你的勾选结果。</p>
+        <fieldset class="rw-checks" id="rw-checks">
+          <legend class="sr-only">购买前检查项</legend>
+          {CHECKS.map((c, i) => (
+            <label class="rw-check">
+              <input type="checkbox" value={String(i)} data-advice={c.a} />
+              <span>{c.t}</span>
+            </label>
+          ))}
+        </fieldset>
+        <button type="button" class="btn btn--ghost btn--sm" id="rw-checks-reset">清空勾选</button>
+      </div>
+      <div class="rw-result" id="rw-result" aria-live="polite">
+        <div class="rw-result__head"><b id="rw-done">0</b><span>/ {CHECKS.length} 项已完成</span></div>
+        <p id="rw-verdict">尚未勾选任何项目。建议在付款前逐项完成检查。</p>
+        <h3>尚未完成项目的建议</h3>
+        <ol id="rw-advice-list">{CHECKS.map((c) => <li>{c.a}</li>)}</ol>
+        <p class="rw-muted">完成全部检查只能降低因购买习惯造成的损失，不能保证任何机场持续运营。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. 虚假官网识别 -->
+  <section class="section rw-sec" id="fake-sites" aria-labelledby="h-fake">
+    <div class="wrap rw-two">
+      <div>
+        <h2 id="h-fake">机场虚假官网识别指南</h2>
+        <p class="rw-desc">停运前后是虚假网站最活跃的时期。本站只记录特征，不公开任何仿冒、导流或钓鱼网站的地址。</p>
+        <div class="rw-table-wrap">
+          <table class="rw-table rw-table--plain">
+            <thead><tr><th scope="col">类型</th><th scope="col">典型特征</th><th scope="col">主要风险</th></tr></thead>
+            <tbody>{FAKE_TYPES.map((f) => <tr><td data-label="类型"><b>{f.t}</b></td><td data-label="典型特征">{f.f}</td><td data-label="主要风险">{f.r}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <h3>核对官网地址的五个步骤</h3>
+        <ol class="rw-steps">
+          <li>以注册时使用的地址为准，首次使用时保存书签；</li>
+          <li>新地址只从原官方公告渠道或注册邮箱获取；</li>
+          <li>逐字核对域名拼写与后缀，相似字母或不同后缀都应警惕；</li>
+          <li>不通过群聊、私信、评论区或搜索广告中的链接登录；</li>
+          <li>遇到要求验证账号、领取补偿、迁移余额或重新付款的页面，先回到官方渠道核实。</li>
+        </ol>
+        <p class="rw-more">详见<a href="/risk-watch/fake-airport-website/">如何识别虚假的机场官网、镜像网站及钓鱼网站</a>与<a href="/guides/airport-buying-risk-guide/">机场购买避坑指南</a>。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13. 止损指南 -->
+  <section class="section section--alt rw-sec" id="refund" aria-labelledby="h-refund">
+    <div class="wrap">
+      <h2 id="h-refund">机场跑路怎么办：停运后的退款与止损指南</h2>
+      <p class="rw-desc">以下步骤按先后顺序排列，适用于服务疑似停运时。退款能否成功取决于支付方式与运营方是否回应，本站不能代为退款，也不提供法律意见。</p>
+      <ol class="rw-refund">
+        {REFUND_STEPS.map((s) => <li><h3>{s.t}</h3><p>{s.d}</p></li>)}
+      </ol>
+      <div class="notice notice--warn rw-redact"><Icon name="eye-off" /><p>在社区或向本站提交材料时，请先遮盖订单号、邮箱、订阅地址、付款记录与其他个人资料。订阅地址相当于账号凭证，泄露后他人可直接使用你的流量。</p></div>
+      <p class="rw-more">详见<a href="/risk-watch/airport-closure-refund-guide/">机场跑路怎么办：退款与止损指南</a>。</p>
+    </div>
+  </section>
+
+  <!-- 14. 风险研究文章 -->
+  <section class="section rw-sec" id="research" aria-labelledby="h-research">
+    <div class="wrap">
+      <h2 id="h-research">机场风险研究专题</h2>
+      <p class="rw-desc">{posts.length} 篇专题研究，从停运名单、判断方法、止损、预付风险、虚假官网到排行榜的处理机制。</p>
+      <div class="research-grid">{posts.map((p) => <ArticleCard {...card(p)} />)}</div>
+    </div>
+  </section>
+
+  <!-- 15. FAQ -->
+  <section class="section section--alt rw-sec" id="faq" aria-labelledby="h-faq">
+    <div class="wrap rw-narrow">
+      <h2 id="h-faq">机场跑路与停运常见问题</h2>
+      <FaqList items={FAQ} />
+    </div>
+  </section>
+
+  <!-- 16. 线索提交、品牌方回应与纠错 -->
+  <section class="section rw-sec" id="report" aria-labelledby="h-report">
+    <div class="wrap">
+      <h2 id="h-report">提交风险线索、品牌方回应与纠错</h2>
+      <p class="rw-desc">本站暂未开放在线提交表单，所有线索、回应与更正均通过联系页面的资料更正渠道处理。</p>
+      <div class="rw-report">
+        <div>
+          <h3><Icon name="message-square-warning" size={18} />读者提交风险线索</h3>
+          <p>写明品牌名称、官网地址、异常开始时间、你观察到的情况与可公开核对的来源链接。单一线索先标为“待核实反馈”，不会直接公开为停运结论。</p>
+        </div>
+        <div>
+          <h3><Icon name="building-2" size={18} />品牌方回应</h3>
+          <p>品牌方对记录有异议或已恢复服务的，可提交公告链接、恢复说明或退款安排。本站核对后在记录中注明回应内容与时间。</p>
+        </div>
+        <div>
+          <h3><Icon name="file-pen-line" size={18} />纠错与撤回</h3>
+          <p>记录中的事实、时间或名称有误的，可提交更正材料。所有修改与撤回都会写入状态修改记录，不会删除原有历史。</p>
+        </div>
+      </div>
+      <div class="notice notice--warn rw-redact"><Icon name="eye-off" /><p><b>提交前请脱敏：</b>截图与说明中不要包含订单号、邮箱地址、订阅地址、付款记录、账号密码或其他个人资料。本站核实只需要可公开核对的信息。</p></div>
+      <p><a class="btn" href="/contact/#correction">前往联系与纠错页面<Icon name="arrow-right" size={15} /></a></p>
+
+      <nav class="rw-links" aria-label="相关页面">
+        <h3>继续了解</h3>
+        <ul>{LINKS.map(([h, t, d]) => <li><a href={h}><b>{t}</b><span>{d}</span></a></li>)}</ul>
+      </nav>
+    </div>
+  </section>
+</div>
+
+<script>
+  // 档案搜索与筛选（纯前端，不发送任何请求）
+  const q = document.getElementById('rw-q') as HTMLInputElement | null;
+  const year = document.getElementById('rw-year') as HTMLSelectElement | null;
+  const status = document.getElementById('rw-status') as HTMLSelectElement | null;
+  const form = document.getElementById('rw-filter') as HTMLFormElement | null;
+  const count = document.getElementById('rw-count');
+  const empty = document.getElementById('rw-empty');
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('tr[data-rw-item]'));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('article[data-rw-item]'));
+  const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, '');
+  function apply() {
+    const kw = norm(q?.value ?? '');
+    const y = year?.value ?? '';
+    const st = status?.value ?? '';
+    const match = (el: HTMLElement) =>
+      (!kw || (el.dataset.search ?? '').replace(/\s+/g, '').includes(kw)) && (!y || el.dataset.year === y) && (!st || el.dataset.status === st);
+    let n = 0;
+    rows.forEach((el) => { const ok = match(el); el.hidden = !ok; if (ok) n++; });
+    cards.forEach((el) => { el.hidden = !match(el); });
+    if (count) count.textContent = kw || y || st ? `符合条件 ${n} 条 / 共 ${rows.length} 条记录` : `共 ${rows.length} 条记录`;
+    if (empty) empty.hidden = n > 0;
+  }
+  q?.addEventListener('input', apply);
+  year?.addEventListener('change', apply);
+  status?.addEventListener('change', apply);
+  form?.addEventListener('reset', () => setTimeout(apply, 0));
+
+  // 购买前自查清单（不保存、不上传，也不计算停运概率）
+  const boxes = Array.from(document.querySelectorAll<HTMLInputElement>('#rw-checks input[type=checkbox]'));
+  const done = document.getElementById('rw-done');
+  const verdict = document.getElementById('rw-verdict');
+  const list = document.getElementById('rw-advice-list');
+  function update() {
+    const left = boxes.filter((b) => !b.checked);
+    const k = boxes.length - left.length;
+    if (done) done.textContent = String(k);
+    if (verdict) {
+      verdict.textContent = k === 0
+        ? '尚未勾选任何项目。建议在付款前逐项完成检查。'
+        : left.length === 0
+          ? '已完成全部检查项。仍建议从月付开始，并在续费前查看官方公告与客服回应是否正常。'
+          : `还有 ${left.length} 项未完成。建议先处理下列事项，再决定是否付款或延长付费周期。`;
+    }
+    if (list) {
+      list.replaceChildren(...left.map((b) => { const li = document.createElement('li'); li.textContent = b.dataset.advice ?? ''; return li; }));
+      list.hidden = left.length === 0;
+      const h = list.previousElementSibling as HTMLElement | null;
+      if (h) h.hidden = left.length === 0;
+    }
+  }
+  boxes.forEach((b) => b.addEventListener('change', update));
+  document.getElementById('rw-checks-reset')?.addEventListener('click', () => { boxes.forEach((b) => (b.checked = false)); update(); });
+</script>
+</Base>

@@ -1,0 +1,1695 @@
+{
+  "methodVersion": "ARS-1.0",
+  "byBrand": {
+    "lingdongyun": {
+      "slug": "lingdongyun",
+      "nameZh": "灵动云",
+      "score": {
+        "score": null,
+        "qualified": false,
+        "completeness": 20,
+        "samples": 5,
+        "assessedAt": null,
+        "scope": "基于本站收录的品牌资料、测速记录与评估记录",
+        "limitations": null,
+        "methodVersion": "ARS-1.0",
+        "dimensions": {
+          "stability": null,
+          "value": {
+            "score": 77.3,
+            "samples": 5,
+            "evidence": [
+              "data/airports/推荐机场资料库_20家_2026-12-07.md"
+            ],
+            "auto": true,
+            "note": "每 GB 月度成本中位数 0.143 元",
+            "meetsMin": true
+          },
+          "speed": null,
+          "coverage": null,
+          "ipQuality": null,
+          "clients": null,
+          "transparency": null,
+          "history": null
+        },
+        "status": "待评估",
+        "reference": {
+          "score": 76.7,
+          "weight": 40,
+          "version": "ARS-R 1.0",
+          "dimensions": {
+            "value": {
+              "score": 77.3,
+              "note": "每 GB 月度成本中位数 0.143 元"
+            },
+            "coverage": {
+              "score": 52,
+              "note": "5 个国家或地区，60 个节点"
+            },
+            "clients": {
+              "score": 100,
+              "note": "覆盖 4 个主流系统，列出 4 个客户端"
+            },
+            "transparency": {
+              "score": 100,
+              "note": "按品牌资料写明的售后与计价信息计分"
+            }
+          }
+        }
+      },
+      "entryPrice": {
+        "value": 8.25,
+        "basis": "年付折算"
+      },
+      "minMonthlyPrice": 20,
+      "medianCostPerGB": 0.143,
+      "maxTrafficGB": 1500,
+      "speedtestCount": 4
+    },
+    "muguang": {
+      "slug": "muguang",
+      "nameZh": "暮光加速",
+      "score": {
+        "score": null,
+        "qualified": false,
+        "completeness": 20,
+        "samples": 5,
+        "assessedAt": null,
+        "scope": "基于本站收录的品牌资料、测速记录与评估记录",
+        "limitations": null,
+        "methodVersion": "ARS-1.0",
+        "dimensions": {
+          "stability": null,
+          "value": {
+            "score": 78.8,
+            "samples": 5,
+            "evidence": [
+              "data/airports/推荐机场资料库_20家_2026-12-07.md"
+            ],
+            "auto": true,
+            "note": "每 GB 月度成本中位数 0.133 元",
+            "meetsMin": true
+          },
+          "speed": null,
+          "coverage": null,
+          "ipQuality": null,
+          "clients": null,
+          "transparency": null,
+          "history": null
+        },
+        "status": "待评估",
+        "reference": {
+          "score": 76.2,
+          "weight": 40,
+          "version": "ARS-R 1.0",
+          "dimensions": {
+            "value": {
+              "score": 78.8,
+              "note": "每 GB 月度成本中位数 0.133 元"
+            },
+            "coverage": {
+              "score": 52,
+              "note": "5 个国家或地区，60 个节点"
+            },
+            "clients": {
+              "score": 100,
+              "note": "覆盖 4 个主流系统，列出 3 个客户端"
+            },
+            "transparency": {
+              "score": 90,
+              "note": "按品牌资料写明的售后与计价信息计分"
+            }
+          }
+        }
+      },
+      "entryPrice": {
+        "value": 9.08,
+        "basis": "年付折算"
+      },
+      "minMonthlyPrice": 20,
+      "medianCostPerGB": 0.133,
+      "maxTrafficGB": 1500,
+      "speedtestCount": 0
+    },
+    "weifeng": {
+      "slug": "weifeng",
+      "nameZh": "微风网络",
+      "score": {
+        "score": null,
+        "qualified": false,
+        "completeness": 20,
+        "samples": 4,
+        "assessedAt": null,
+        "scope": "基于本站收录的品牌资料、测速记录与评估记录",
+        "limitations": null,
+        "methodVersion": "ARS-1.0",
+        "dimensions": {
+          "stability": null,
+          "value": {
+            "score": 81.5,
+            "samples": 4,
+            "evidence": [
+              "data/airports/推荐机场资料库_20家_2026-12-07.md"
+            ],
+            "auto": true,
+            "note": "每 GB 月度成本中位数 0.117 元",
+            "meetsMin": true
+          },
+          "speed": null,
+          "coverage": null,
+          "ipQuality": null,
+          "clients": null,
+          "transparency": null,
+          "history": null
+        },
+        "status": "待评估",
+        "reference": {
+          "score": 77.2,
+          "weight": 40,
+          "version": "ARS-R 1.0",
+          "dimensions": {
+            "value": {
+              "score": 81.5,
+              "note": "每 GB 月度成本中位数 0.117 元"
+            },
+            "coverage": {
+              "score": 50.6,
+              "note": "5 个国家或地区，53 个节点"
+            },
+            "clients": {
+              "score": 100,
+              "note": "覆盖 4 个主流系统，列出 4 个客户端"
+            },
+            "transparency": {
+              "score": 90,
+              "note": "按品牌资料写明的售后与计价信息计分"
+            }
+          }
+        }
+      },
+      "entryPrice": {
+        "value": 8.25,
+        "basis": "年付折算"
+      },
+      "minMonthlyPrice": 25,
+      "medianCostPerGB": 0.118,
+      "maxTrafficGB": 1200,
+      "speedtestCount": 0
+    },
+    "feimaoyun": {
+      "slug": "feimaoyun",
+      "nameZh": "飞猫云",
+      "score": {
+        "score": null,
+        "qualified": false,
+        "completeness": 20,
+        "samples": 5,
+        "assessedAt": null,
+        "scope": "基于本站收录的品牌资料、测速记录与评估记录",
+        "limitations": null,
+        "methodVersion": "ARS-1.0",
+        "dimensions": {
+          "stability": null,
+          "value": {
+            "score": 76.2,
+            "samples": 5,
+            "evidence": [
+              "data/airports/推荐机场资料库_20家_2026-12-07.md"
+            ],
+            "auto": true,
+            "note": "每 GB 月度成本中位数 0.150 元",
+            "meetsMin": true
+          },
+          "speed": null,
+          "coverage": null,
+          "ipQuality": null,
+          "clients": null,
+          "transparency": null,
+          "history": null
+        },
+        "status": "待评估",
+        "reference": {
+          "score": 86.2,
+          "weight": 40,
+          "version": "ARS-R 1.0",
+          "dimensions": {
+            "value": {
+              "score": 76.2,
+              "note": "每 GB 月度成本中位数 0.150 元"
+            },
+            "coverage": {
+              "score": 100,
+              "note": "15 个国家或地区，63 个节点"
+            },
+            "clients": {
+              "score": 100,
+              "note": "覆盖 4 个主流系统，列出 3 个客户端"
+            },
+            "transparency": {
+              "score": 85,
+              "note": "按品牌资料写明的售后与计价信息计分"
+            }
+          }
+        }
+      },
+      "entryPrice": {
+        "value": 7,
+        "basis": "年付折算"
+      },
+      "minMonthlyPrice": 25,
+      "medianCostPerGB": 0.15,
+      "maxTrafficGB": 1000,
+      "speedtestCount": 0
+    },
+    "dalaoyun": {
+      "slug": "dalaoyun",
+      "nameZh": "大佬云",
+      "score": {
+        "score": null,
+        "qualified": false,
+        "completeness": 20,
+        "samples": 4,
+        "assessedAt": null,
+        "scope": "基于本站收录的品牌资料、测速记录与评估记录",
+        "limitations": null,
+        "methodVersion": "ARS-1.0",
+        "dimensions": {
+          "stability": null,
+          "value": {
+            "score": 75.5,
+            "samples": 4,
+            "evidence": [
+              "data/airports/推荐机场资料库_20家_2026-12-07.md"
+            ],
+            "auto": true,
+            "note": "每 GB 月度成本中位数 0.155 元",
+            "meetsMin": true
+          },
+          "speed": null,
+          "coverage": null,
+          "ipQuality": null,
+          "clients": null,
+          "transparency": null,
+          "history": null
+        },
+        "status": "待评估",
+        "reference": {
+          "score": 75.8,
+          "weight": 40,
+          "version": "ARS-R 1.0",
+          "dimensions": {
+            "value": {
+              "score": 75.5,
+              "note": "每 GB 月度成本中位数 0.155 元"
+            },
+            "coverage": {
+              "score": 52,
+              "note": "5 个国家或地区，60 个节点"
+            },
+            "clients": {
+              "score": 100,
+              "note": "覆盖 4 个主流系统，列出 4 个客户端"
+            },
+            "transparency": {
+              "score": 100,
+              "note": "按品牌资料写明的售后与计价信息计分"
+            }
+          }
+        }
+      },
+      "entryPrice": {
+        "value": 19.99,
+        "basis": "月付"
+      },
+      "minMonthlyPrice": 19.99,
+      "medianCostPerGB": 0.155,
+      "maxTrafficGB": 600,
+      "speedtestCount": 0
+    },
+    "yinxingren": {
+      "slug": "yinxingren",
+      "nameZh": "隐形人",
+      "score": {
+        "score": null,
+        "qualified": false,
+        "completeness": 20,
+        "samples": 5,
+        "assessedAt": null,
+        "scope": "基于本站收录的品牌资料、测速记录与评估记录",
+        "limitations": null,
+        "methodVersion": "ARS-1.0",
+        "dimensions": {
+          "stability": null,
+          "value": {
+            "score": 78.8,
+            "samples": 5,
+            "evidence": [
+              "data/airports/推荐机场资料库_20家_2026-12-07.md"
+            ],
+            "auto": true,
+            "note": "每 GB 月度成本中位数 0.133 元",
+            "meetsMin": true
+          },
+          "speed": null,
+          "coverage": null,
+          "ipQuality": null,
+          "clients": null,
+          "transparency": null,
+          "history": null
+        },
+        "status": "待评估",
+        "reference": {
+          "score": 76.2,
+          "weight": 40,
+          "version": "ARS-R 1.0",
+          "dimensions": {
+            "value": {
+              "score": 78.8,
+              "note": "每 GB 月度成本中位数 0.133 元"
+            },
+            "coverage": {
+              "score": 52,
+              "note": "5 个国家或地区，60 个节点"
+            },
+            "clients": {
+              "score": 100,
+              "note": "覆盖 4 个主流系统，列出 3 个客户端"
+            },
+            "transparency": {
+              "score": 90,
+              "note": "按品牌资料写明的售后与计价信息计分"
+            }
+          }
+        }
+      },
+      "entryPrice": {
+        "value": 9.08,
+        "basis": "年付折算"
+      },
+      "minMonthlyPrice": 24,
+      "medianCostPerGB": 0.133,
+      "maxTrafficGB": 1600,
+      "speedtestCount": 1
+    },
+    "tiziyun": {
+      "slug": "tiziyun",
+      "nameZh": "梯子云",
+      "score": {
+        "score": null,
+        "qualified": false,
+        "completeness": 20,
+        "samples": 5,
+        "assessedAt": null,
+        "scope": "基于本站收录的品牌资料、测速记录与评估记录",
+        "limitations": null,
+        "methodVersion": "ARS-1.0",
+        "dimensions": {
+          "stability": null,
+          "value": {
+            "score": 76.7,
+            "samples": 5,
+            "evidence": [
+              "data/airports/推荐机场资料库_20家_2026-12-07.md"
+            ],
+            "auto": true,
+            "note": "每 GB 月度成本中位数 0.147 元",
+            "meetsMin": true
+          },
+          "speed": null,
+          "coverage": null,
+          "ipQuality": null,
+          "clients": null,
+          "transparency": null,
+          "history": null
+        },
+        "status": "待评估",
+        "reference": {
+          "score": 75.9,
+          "weight": 40,
+          "version": "ARS-R 1.0",
+          "dimensions": {
+            "value": {
+              "score": 76.7,
+              "note": "每 GB 月度成本中位数 0.147 元"
+            },
+            "coverage": {
+              "score": 50.2,
+              "note": "5 个国家或地区，51 个节点"
+            },
+            "clients": {
+              "score": 100,
+              "note": "覆盖 4 个主流系统，列出 5 个客户端"
+            },
+            "transparency": {
+              "score": 100,
+              "note": "按品牌资料写明的售后与计价信息计分"
+            }
+          }
+        }
+      },
+      "entryPrice": {
+        "value": 7.42,
+        "basis": "年付折算"
+      },
+      "minMonthlyPrice": 25,
+      "medianCostPerGB": 0.147,
+      "maxTrafficGB": 1600,
+      "speedtestCount": 0
+    },
+    "flyv": {
+      "slug": "flyv",
+      "nameZh": "飞V",
+      "score": {
+        "score": null,
+        "qualified": false,
+        "completeness": 20,
+        "samples": 5,
+        "assessedAt": null,
+        "scope": "基于本站收录的品牌资料、测速记录与评估记录",
+        "limitations": null,
+        "methodVersion": "ARS-1.0",
+        "dimensions": {
+          "stability": null,
+          "value": {
+            "score": 79.1,
+            "samples": 5,
+            "evidence": [
+              "data/airports/推荐机场资料库_20家_2026-12-07.md"
+            ],
+            "auto": true,
+            "note": "每 GB 月度成本中位数 0.132 元",
+            "meetsMin": true
+          },
+          "speed": null,
+          "coverage": null,
+          "ipQuality": null,
+          "clients": null,
+          "transparency": null,
+          "history": null
+        },
+        "status": "待评估",
+        "reference": {
+          "score": 74.4,
+          "weight": 40,
+          "version": "ARS-R 1.0",
+          "dimensions": {
+            "value": {
+              "score": 79.1,
+              "note": "每 GB 月度成本中位数 0.132 元"
+            },
+            "coverage": {
+              "score": 52,
+              "note": "5 个国家或地区，60 个节点"
+            },
+            "clients": {
+              "score": 100,
+              "note": "覆盖 4 个主流系统，列出 3 个客户端"
+            },
+            "transparency": {
+              "score": 75,
+              "note": "按品牌资料写明的售后与计价信息计分"
+            }
+          }
+        }
+      },
+      "entryPrice": {
+        "value": 8.25,
+        "basis": "年付折算"
+      },
+      "minMonthlyPrice": 25,
+      "medianCostPerGB": 0.132,
+      "maxTrafficGB": 1800,
+      "speedtestCount": 1
+    },
+    "langwang": {
+      "slug": "langwang",
+      "nameZh": "浪网",
+      "score": {
+        "score": null,
+        "qualified": false,
+        "completeness": 20,
+        "samples": 5,
+        "assessedAt": null,
+        "scope": "基于本站收录的品牌资料、测速记录与评估记录",
+        "limitations": null,
+        "methodVersion": "ARS-1.0",
+        "dimensions": {
+          "stability": null,
+          "value": {
+            "score": 76.2,
+            "samples": 5,
+            "evidence": [
+              "data/airports/推荐机场资料库_20家_2026-12-07.md"
+            ],
+            "auto": true,
+            "note": "每 GB 月度成本中位数 0.150 元",
+            "meetsMin": true
+          },
+          "speed": null,
+          "coverage": null,
+          "ipQuality": null,
+          "clients": null,
+          "transparency": null,
+          "history": null
+        },
+        "status": "待评估",
+        "reference": {
+          "score": 76.1,
+          "weight": 40,
+          "version": "ARS-R 1.0",
+          "dimensions": {
+            "value": {
+              "score": 76.2,
+              "note": "每 GB 月度成本中位数 0.150 元"
+            },
+            "coverage": {
+              "score": 52,
+              "note": "5 个国家或地区，60 个节点"
+            },
+            "clients": {
+              "score": 100,
+              "note": "覆盖 4 个主流系统，列出 3 个客户端"
+            },
+            "transparency": {
+              "score": 100,
+              "note": "按品牌资料写明的售后与计价信息计分"
+            }
+          }
+        }
+      },
+      "entryPrice": {
+        "value": 9.92,
+        "basis": "年付折算"
+      },
+      "minMonthlyPrice": 30,
+      "medianCostPerGB": 0.15,
+      "maxTrafficGB": 2000,
+      "speedtestCount": 1
+    },
+    "wuyou": {
+      "slug": "wuyou",
+      "nameZh": "无忧连接",
+      "score": {
+        "score": null,
+        "qualified": false,
+        "completeness": 20,
+        "samples": 5,
+        "assessedAt": null,
+        "scope": "基于本站收录的品牌资料、测速记录与评估记录",
+        "limitations": null,
+        "methodVersion": "ARS-1.0",
+        "dimensions": {
+          "stability": null,
+          "value": {
+            "score": 74.2,
+            "samples": 5,
+            "evidence": [
+              "data/airports/推荐机场资料库_20家_2026-12-07.md"
+            ],
+            "auto": true,
+            "note": "每 GB 月度成本中位数 0.165 元",
+            "meetsMin": true
+          },
+          "speed": null,
+          "coverage": null,
+          "ipQuality": null,
+          "clients": null,
+          "transparency": null,
+          "history": null
+        },
+        "status": "待评估",
+        "reference": {
+          "score": 73.4,
+          "weight": 40,
+          "version": "ARS-R 1.0",
+          "dimensions": {
+            "value": {
+              "score": 74.2,
+              "note": "每 GB 月度成本中位数 0.165 元"
+            },
+            "coverage": {
+              "score": 50,
+              "note": "5 个国家或地区，50 个节点"
+            },
+            "clients": {
+              "score": 100,
+              "note": "覆盖 4 个主流系统，列出 3 个客户端"
+            },
+            "transparency": {
+              "score": 90,
+              "note": "按品牌资料写明的售后与计价信息计分"
+            }
+          }
+        }
+      },
+      "entryPrice": {
+        "value": 6.58,
+        "basis": "年付折算"
+      },
+      "minMonthlyPrice": 19,
+      "medianCostPerGB": 0.165,
+      "maxTrafficGB": 1000,
+      "speedtestCount": 0
+    },
+    "firefly": {
+      "slug": "firefly",
+      "nameZh": "Firefly",
+      "score": {
+        "score": null,
+        "qualified": false,
+        "completeness": 20,
+        "samples": 5,
+        "assessedAt": null,
+        "scope": "基于本站收录的品牌资料、测速记录与评估记录",
+        "limitations": null,
+        "methodVersion": "ARS-1.0",
+        "dimensions": {
+          "stability": null,
+          "value": {
+            "score": 76.2,
+            "samples": 5,
+            "evidence": [
+              "data/airports/推荐机场资料库_20家_2026-12-07.md"
+            ],
+            "auto": true,
+            "note": "每 GB 月度成本中位数 0.150 元",
+            "meetsMin": true
+          },
+          "speed": null,
+          "coverage": null,
+          "ipQuality": null,
+          "clients": null,
+          "transparency": null,
+          "history": null
+        },
+        "status": "待评估",
+        "reference": {
+          "score": 74.3,
+          "weight": 40,
+          "version": "ARS-R 1.0",
+          "dimensions": {
+            "value": {
+              "score": 76.2,
+              "note": "每 GB 月度成本中位数 0.150 元"
+            },
+            "coverage": {
+              "score": 49.8,
+              "note": "5 个国家或地区，49 个节点"
+            },
+            "clients": {
+              "score": 100,
+              "note": "覆盖 4 个主流系统，列出 3 个客户端"
+            },
+            "transparency": {
+              "score": 90,
+              "note": "按品牌资料写明的售后与计价信息计分"
+            }
+          }
+        }
+      },
+      "entryPrice": {
+        "value": 8,
+        "basis": "年付折算"
+      },
+      "minMonthlyPrice": 25,
+      "medianCostPerGB": 0.15,
+      "maxTrafficGB": 1000,
+      "speedtestCount": 0
+    },
+    "weituyun": {
+      "slug": "weituyun",
+      "nameZh": "唯兔云",
+      "score": {
+        "score": null,
+        "qualified": false,
+        "completeness": 20,
+        "samples": 6,
+        "assessedAt": null,
+        "scope": "基于本站收录的品牌资料、测速记录与评估记录",
+        "limitations": null,
+        "methodVersion": "ARS-1.0",
+        "dimensions": {
+          "stability": null,
+          "value": {
+            "score": 78.8,
+            "samples": 6,
+            "evidence": [
+              "data/airports/推荐机场资料库_20家_2026-12-07.md"
+            ],
+            "auto": true,
+            "note": "每 GB 月度成本中位数 0.133 元",
+            "meetsMin": true
+          },
+          "speed": null,
+          "coverage": null,
+          "ipQuality": null,
+          "clients": null,
+          "transparency": null,
+          "history": null
+        },
+        "status": "待评估",
+        "reference": {
+          "score": 80.4,
+          "weight": 40,
+          "version": "ARS-R 1.0",
+          "dimensions": {
+            "value": {
+              "score": 78.8,
+              "note": "每 GB 月度成本中位数 0.133 元"
+            },
+            "coverage": {
+              "score": 69,
+              "note": "7 个国家或地区，65 个节点"
+            },
+            "clients": {
+              "score": 100,
+              "note": "覆盖 4 个主流系统，列出 3 个客户端"
+            },
+            "transparency": {
+              "score": 90,
+              "note": "按品牌资料写明的售后与计价信息计分"
+            }
+          }
+        }
+      },
+      "entryPrice": {
+        "value": 6.66,
+        "basis": "年付折算"
+      },
+      "minMonthlyPrice": 19.9,
+      "medianCostPerGB": 0.133,
+      "maxTrafficGB": 1000,
+      "speedtestCount": 0
+    },
+    "lingmao": {
+      "slug": "lingmao",
+      "nameZh": "灵猫网络",
+      "score": {
+        "score": null,
+        "qualified": false,
+        "completeness": 20,
+        "samples": 3,
+        "assessedAt": null,
+        "scope": "基于本站收录的品牌资料、测速记录与评估记录",
+        "limitations": null,
+        "methodVersion": "ARS-1.0",
+        "dimensions": {
+          "stability": null,
+          "value": {
+            "score": 75.2,
+            "samples": 3,
+            "evidence": [
+              "data/airports/推荐机场资料库_20家_2026-12-07.md"
+            ],
+            "auto": true,
+            "note": "每 GB 月度成本中位数 0.157 元",
+            "meetsMin": true
+          },
+          "speed": null,
+          "coverage": null,
+          "ipQuality": null,
+          "clients": null,
+          "transparency": null,
+          "history": null
+        },
+        "status": "待评估",
+        "reference": {
+          "score": 75.1,
+          "weight": 40,
+          "version": "ARS-R 1.0",
+          "dimensions": {
+            "value": {
+              "score": 75.2,
+              "note": "每 GB 月度成本中位数 0.157 元"
+            },
+            "coverage": {
+              "score": 50,
+              "note": "5 个国家或地区，50 个节点"
+            },
+            "clients": {
+              "score": 100,
+              "note": "覆盖 4 个主流系统，列出 3 个客户端"
+            },
+            "transparency": {
+              "score": 100,
+              "note": "按品牌资料写明的售后与计价信息计分"
+            }
+          }
+        }
+      },
+      "entryPrice": {
+        "value": 7.08,
+        "basis": "年付折算"
+      },
+      "minMonthlyPrice": 25,
+      "medianCostPerGB": 0.157,
+      "maxTrafficGB": 300,
+      "speedtestCount": 0
+    },
+    "quanqiuyun": {
+      "slug": "quanqiuyun",
+      "nameZh": "全球云",
+      "score": {
+        "score": null,
+        "qualified": false,
+        "completeness": 20,
+        "samples": 5,
+        "assessedAt": null,
+        "scope": "基于本站收录的品牌资料、测速记录与评估记录",
+        "limitations": null,
+        "methodVersion": "ARS-1.0",
+        "dimensions": {
+          "stability": null,
+          "value": {
+            "score": 77.7,
+            "samples": 5,
+            "evidence": [
+              "data/airports/推荐机场资料库_20家_2026-12-07.md"
+            ],
+            "auto": true,
+            "note": "每 GB 月度成本中位数 0.140 元",
+            "meetsMin": true
+          },
+          "speed": null,
+          "coverage": null,
+          "ipQuality": null,
+          "clients": null,
+          "transparency": null,
+          "history": null
+        },
+        "status": "待评估",
+        "reference": {
+          "score": 76.9,
+          "weight": 40,
+          "version": "ARS-R 1.0",
+          "dimensions": {
+            "value": {
+              "score": 77.7,
+              "note": "每 GB 月度成本中位数 0.140 元"
+            },
+            "coverage": {
+              "score": 52,
+              "note": "5 个国家或地区，60 个节点"
+            },
+            "clients": {
+              "score": 100,
+              "note": "覆盖 4 个主流系统，列出 3 个客户端"
+            },
+            "transparency": {
+              "score": 100,
+              "note": "按品牌资料写明的售后与计价信息计分"
+            }
+          }
+        }
+      },
+      "entryPrice": {
+        "value": 8.25,
+        "basis": "年付折算"
+      },
+      "minMonthlyPrice": 20,
+      "medianCostPerGB": 0.14,
+      "maxTrafficGB": 1500,
+      "speedtestCount": 0
+    },
+    "kuajieyun": {
+      "slug": "kuajieyun",
+      "nameZh": "跨界云",
+      "score": {
+        "score": null,
+        "qualified": false,
+        "completeness": 20,
+        "samples": 5,
+        "assessedAt": null,
+        "scope": "基于本站收录的品牌资料、测速记录与评估记录",
+        "limitations": null,
+        "methodVersion": "ARS-1.0",
+        "dimensions": {
+          "stability": null,
+          "value": {
+            "score": 80.8,
+            "samples": 5,
+            "evidence": [
+              "data/airports/推荐机场资料库_20家_2026-12-07.md"
+            ],
+            "auto": true,
+            "note": "每 GB 月度成本中位数 0.121 元",
+            "meetsMin": true
+          },
+          "speed": null,
+          "coverage": null,
+          "ipQuality": null,
+          "clients": null,
+          "transparency": null,
+          "history": null
+        },
+        "status": "待评估",
+        "reference": {
+          "score": 76.7,
+          "weight": 40,
+          "version": "ARS-R 1.0",
+          "dimensions": {
+            "value": {
+              "score": 80.8,
+              "note": "每 GB 月度成本中位数 0.121 元"
+            },
+            "coverage": {
+              "score": 50,
+              "note": "5 个国家或地区，50 个节点"
+            },
+            "clients": {
+              "score": 100,
+              "note": "覆盖 4 个主流系统，列出 3 个客户端"
+            },
+            "transparency": {
+              "score": 90,
+              "note": "按品牌资料写明的售后与计价信息计分"
+            }
+          }
+        }
+      },
+      "entryPrice": {
+        "value": 8,
+        "basis": "年付折算"
+      },
+      "minMonthlyPrice": 20,
+      "medianCostPerGB": 0.121,
+      "maxTrafficGB": 1800,
+      "speedtestCount": 0
+    },
+    "shanyue": {
+      "slug": "shanyue",
+      "nameZh": "闪跃",
+      "score": {
+        "score": null,
+        "qualified": false,
+        "completeness": 20,
+        "samples": 5,
+        "assessedAt": null,
+        "scope": "基于本站收录的品牌资料、测速记录与评估记录",
+        "limitations": null,
+        "methodVersion": "ARS-1.0",
+        "dimensions": {
+          "stability": null,
+          "value": {
+            "score": 77.7,
+            "samples": 5,
+            "evidence": [
+              "data/airports/推荐机场资料库_20家_2026-12-07.md"
+            ],
+            "auto": true,
+            "note": "每 GB 月度成本中位数 0.140 元",
+            "meetsMin": true
+          },
+          "speed": null,
+          "coverage": null,
+          "ipQuality": null,
+          "clients": null,
+          "transparency": null,
+          "history": null
+        },
+        "status": "待评估",
+        "reference": {
+          "score": 76.4,
+          "weight": 40,
+          "version": "ARS-R 1.0",
+          "dimensions": {
+            "value": {
+              "score": 77.7,
+              "note": "每 GB 月度成本中位数 0.140 元"
+            },
+            "coverage": {
+              "score": 50,
+              "note": "5 个国家或地区，50 个节点"
+            },
+            "clients": {
+              "score": 100,
+              "note": "覆盖 4 个主流系统，列出 3 个客户端"
+            },
+            "transparency": {
+              "score": 100,
+              "note": "按品牌资料写明的售后与计价信息计分"
+            }
+          }
+        }
+      },
+      "entryPrice": {
+        "value": 8,
+        "basis": "年付折算"
+      },
+      "minMonthlyPrice": 24,
+      "medianCostPerGB": 0.14,
+      "maxTrafficGB": 1000,
+      "speedtestCount": 0
+    },
+    "sogoyun": {
+      "slug": "sogoyun",
+      "nameZh": "Sogo云",
+      "score": {
+        "score": null,
+        "qualified": false,
+        "completeness": 20,
+        "samples": 5,
+        "assessedAt": null,
+        "scope": "基于本站收录的品牌资料、测速记录与评估记录",
+        "limitations": null,
+        "methodVersion": "ARS-1.0",
+        "dimensions": {
+          "stability": null,
+          "value": {
+            "score": 78.3,
+            "samples": 5,
+            "evidence": [
+              "data/airports/推荐机场资料库_20家_2026-12-07.md"
+            ],
+            "auto": true,
+            "note": "每 GB 月度成本中位数 0.136 元",
+            "meetsMin": true
+          },
+          "speed": null,
+          "coverage": null,
+          "ipQuality": null,
+          "clients": null,
+          "transparency": null,
+          "history": null
+        },
+        "status": "待评估",
+        "reference": {
+          "score": 75.7,
+          "weight": 40,
+          "version": "ARS-R 1.0",
+          "dimensions": {
+            "value": {
+              "score": 78.3,
+              "note": "每 GB 月度成本中位数 0.136 元"
+            },
+            "coverage": {
+              "score": 51,
+              "note": "5 个国家或地区，55 个节点"
+            },
+            "clients": {
+              "score": 100,
+              "note": "覆盖 4 个主流系统，列出 3 个客户端"
+            },
+            "transparency": {
+              "score": 90,
+              "note": "按品牌资料写明的售后与计价信息计分"
+            }
+          }
+        }
+      },
+      "entryPrice": {
+        "value": 8.17,
+        "basis": "年付折算"
+      },
+      "minMonthlyPrice": 25,
+      "medianCostPerGB": 0.136,
+      "maxTrafficGB": 1100,
+      "speedtestCount": 0
+    },
+    "xingdaomeng": {
+      "slug": "xingdaomeng",
+      "nameZh": "星岛梦",
+      "score": {
+        "score": null,
+        "qualified": false,
+        "completeness": 20,
+        "samples": 5,
+        "assessedAt": null,
+        "scope": "基于本站收录的品牌资料、测速记录与评估记录",
+        "limitations": null,
+        "methodVersion": "ARS-1.0",
+        "dimensions": {
+          "stability": null,
+          "value": {
+            "score": 77.7,
+            "samples": 5,
+            "evidence": [
+              "data/airports/推荐机场资料库_20家_2026-12-07.md"
+            ],
+            "auto": true,
+            "note": "每 GB 月度成本中位数 0.140 元",
+            "meetsMin": true
+          },
+          "speed": null,
+          "coverage": null,
+          "ipQuality": null,
+          "clients": null,
+          "transparency": null,
+          "history": null
+        },
+        "status": "待评估",
+        "reference": {
+          "score": 73.9,
+          "weight": 40,
+          "version": "ARS-R 1.0",
+          "dimensions": {
+            "value": {
+              "score": 77.7,
+              "note": "每 GB 月度成本中位数 0.140 元"
+            },
+            "coverage": {
+              "score": 40,
+              "note": "5 个国家或地区，节点数未注明"
+            },
+            "clients": {
+              "score": 100,
+              "note": "覆盖 4 个主流系统，列出 3 个客户端"
+            },
+            "transparency": {
+              "score": 100,
+              "note": "按品牌资料写明的售后与计价信息计分"
+            }
+          }
+        }
+      },
+      "entryPrice": {
+        "value": 8,
+        "basis": "年付折算"
+      },
+      "minMonthlyPrice": 25,
+      "medianCostPerGB": 0.14,
+      "maxTrafficGB": 1000,
+      "speedtestCount": 0
+    },
+    "guangsuyun": {
+      "slug": "guangsuyun",
+      "nameZh": "光速云",
+      "score": {
+        "score": null,
+        "qualified": false,
+        "completeness": 20,
+        "samples": 5,
+        "assessedAt": null,
+        "scope": "基于本站收录的品牌资料、测速记录与评估记录",
+        "limitations": null,
+        "methodVersion": "ARS-1.0",
+        "dimensions": {
+          "stability": null,
+          "value": {
+            "score": 76.1,
+            "samples": 5,
+            "evidence": [
+              "data/airports/推荐机场资料库_20家_2026-12-07.md"
+            ],
+            "auto": true,
+            "note": "每 GB 月度成本中位数 0.151 元",
+            "meetsMin": true
+          },
+          "speed": null,
+          "coverage": null,
+          "ipQuality": null,
+          "clients": null,
+          "transparency": null,
+          "history": null
+        },
+        "status": "待评估",
+        "reference": {
+          "score": 73.1,
+          "weight": 40,
+          "version": "ARS-R 1.0",
+          "dimensions": {
+            "value": {
+              "score": 76.1,
+              "note": "每 GB 月度成本中位数 0.151 元"
+            },
+            "coverage": {
+              "score": 40,
+              "note": "5 个国家或地区，节点数未注明"
+            },
+            "clients": {
+              "score": 100,
+              "note": "覆盖 4 个主流系统，列出 3 个客户端"
+            },
+            "transparency": {
+              "score": 100,
+              "note": "按品牌资料写明的售后与计价信息计分"
+            }
+          }
+        }
+      },
+      "entryPrice": {
+        "value": 8.25,
+        "basis": "年付折算"
+      },
+      "minMonthlyPrice": 23,
+      "medianCostPerGB": 0.151,
+      "maxTrafficGB": 900,
+      "speedtestCount": 0
+    },
+    "u1s1": {
+      "slug": "u1s1",
+      "nameZh": "U1S1（有一说一）",
+      "score": {
+        "score": null,
+        "qualified": false,
+        "completeness": 20,
+        "samples": 5,
+        "assessedAt": null,
+        "scope": "基于本站收录的品牌资料、测速记录与评估记录",
+        "limitations": null,
+        "methodVersion": "ARS-1.0",
+        "dimensions": {
+          "stability": null,
+          "value": {
+            "score": 78.8,
+            "samples": 5,
+            "evidence": [
+              "data/airports/推荐机场资料库_20家_2026-12-07.md"
+            ],
+            "auto": true,
+            "note": "每 GB 月度成本中位数 0.133 元",
+            "meetsMin": true
+          },
+          "speed": null,
+          "coverage": null,
+          "ipQuality": null,
+          "clients": null,
+          "transparency": null,
+          "history": null
+        },
+        "status": "待评估",
+        "reference": {
+          "score": 82.4,
+          "weight": 40,
+          "version": "ARS-R 1.0",
+          "dimensions": {
+            "value": {
+              "score": 78.8,
+              "note": "每 GB 月度成本中位数 0.133 元"
+            },
+            "coverage": {
+              "score": 72,
+              "note": "9 个国家或地区，节点数未注明"
+            },
+            "clients": {
+              "score": 100,
+              "note": "覆盖 4 个主流系统，列出 3 个客户端"
+            },
+            "transparency": {
+              "score": 100,
+              "note": "按品牌资料写明的售后与计价信息计分"
+            }
+          }
+        }
+      },
+      "entryPrice": {
+        "value": 8,
+        "basis": "年付折算"
+      },
+      "minMonthlyPrice": 20,
+      "medianCostPerGB": 0.133,
+      "maxTrafficGB": 1500,
+      "speedtestCount": 0
+    }
+  },
+  "composite": [],
+  "value": [
+    {
+      "rank": 1,
+      "slug": "weifeng",
+      "value": 0.118
+    },
+    {
+      "rank": 2,
+      "slug": "kuajieyun",
+      "value": 0.121
+    },
+    {
+      "rank": 3,
+      "slug": "flyv",
+      "value": 0.132
+    },
+    {
+      "rank": 4,
+      "slug": "muguang",
+      "value": 0.133
+    },
+    {
+      "rank": 5,
+      "slug": "yinxingren",
+      "value": 0.133
+    },
+    {
+      "rank": 6,
+      "slug": "weituyun",
+      "value": 0.133
+    },
+    {
+      "rank": 7,
+      "slug": "u1s1",
+      "value": 0.133
+    },
+    {
+      "rank": 8,
+      "slug": "sogoyun",
+      "value": 0.136
+    },
+    {
+      "rank": 9,
+      "slug": "quanqiuyun",
+      "value": 0.14
+    },
+    {
+      "rank": 10,
+      "slug": "shanyue",
+      "value": 0.14
+    },
+    {
+      "rank": 11,
+      "slug": "xingdaomeng",
+      "value": 0.14
+    },
+    {
+      "rank": 12,
+      "slug": "lingdongyun",
+      "value": 0.143
+    },
+    {
+      "rank": 13,
+      "slug": "tiziyun",
+      "value": 0.147
+    },
+    {
+      "rank": 14,
+      "slug": "feimaoyun",
+      "value": 0.15
+    },
+    {
+      "rank": 15,
+      "slug": "langwang",
+      "value": 0.15
+    },
+    {
+      "rank": 16,
+      "slug": "firefly",
+      "value": 0.15
+    },
+    {
+      "rank": 17,
+      "slug": "guangsuyun",
+      "value": 0.151
+    },
+    {
+      "rank": 18,
+      "slug": "dalaoyun",
+      "value": 0.155
+    },
+    {
+      "rank": 19,
+      "slug": "lingmao",
+      "value": 0.157
+    },
+    {
+      "rank": 20,
+      "slug": "wuyou",
+      "value": 0.165
+    }
+  ],
+  "price": [
+    {
+      "rank": 1,
+      "slug": "wuyou",
+      "value": 19
+    },
+    {
+      "rank": 2,
+      "slug": "weituyun",
+      "value": 19.9
+    },
+    {
+      "rank": 3,
+      "slug": "dalaoyun",
+      "value": 19.99
+    },
+    {
+      "rank": 4,
+      "slug": "lingdongyun",
+      "value": 20
+    },
+    {
+      "rank": 5,
+      "slug": "muguang",
+      "value": 20
+    },
+    {
+      "rank": 6,
+      "slug": "quanqiuyun",
+      "value": 20
+    },
+    {
+      "rank": 7,
+      "slug": "kuajieyun",
+      "value": 20
+    },
+    {
+      "rank": 8,
+      "slug": "u1s1",
+      "value": 20
+    },
+    {
+      "rank": 9,
+      "slug": "guangsuyun",
+      "value": 23
+    },
+    {
+      "rank": 10,
+      "slug": "yinxingren",
+      "value": 24
+    },
+    {
+      "rank": 11,
+      "slug": "shanyue",
+      "value": 24
+    },
+    {
+      "rank": 12,
+      "slug": "weifeng",
+      "value": 25
+    },
+    {
+      "rank": 13,
+      "slug": "feimaoyun",
+      "value": 25
+    },
+    {
+      "rank": 14,
+      "slug": "tiziyun",
+      "value": 25
+    },
+    {
+      "rank": 15,
+      "slug": "flyv",
+      "value": 25
+    },
+    {
+      "rank": 16,
+      "slug": "firefly",
+      "value": 25
+    },
+    {
+      "rank": 17,
+      "slug": "lingmao",
+      "value": 25
+    },
+    {
+      "rank": 18,
+      "slug": "sogoyun",
+      "value": 25
+    },
+    {
+      "rank": 19,
+      "slug": "xingdaomeng",
+      "value": 25
+    },
+    {
+      "rank": 20,
+      "slug": "langwang",
+      "value": 30
+    }
+  ],
+  "traffic": [
+    {
+      "rank": 1,
+      "slug": "langwang",
+      "value": 2000
+    },
+    {
+      "rank": 2,
+      "slug": "flyv",
+      "value": 1800
+    },
+    {
+      "rank": 3,
+      "slug": "kuajieyun",
+      "value": 1800
+    },
+    {
+      "rank": 4,
+      "slug": "yinxingren",
+      "value": 1600
+    },
+    {
+      "rank": 5,
+      "slug": "tiziyun",
+      "value": 1600
+    },
+    {
+      "rank": 6,
+      "slug": "lingdongyun",
+      "value": 1500
+    },
+    {
+      "rank": 7,
+      "slug": "muguang",
+      "value": 1500
+    },
+    {
+      "rank": 8,
+      "slug": "quanqiuyun",
+      "value": 1500
+    },
+    {
+      "rank": 9,
+      "slug": "u1s1",
+      "value": 1500
+    },
+    {
+      "rank": 10,
+      "slug": "weifeng",
+      "value": 1200
+    },
+    {
+      "rank": 11,
+      "slug": "sogoyun",
+      "value": 1100
+    },
+    {
+      "rank": 12,
+      "slug": "feimaoyun",
+      "value": 1000
+    },
+    {
+      "rank": 13,
+      "slug": "wuyou",
+      "value": 1000
+    },
+    {
+      "rank": 14,
+      "slug": "firefly",
+      "value": 1000
+    },
+    {
+      "rank": 15,
+      "slug": "weituyun",
+      "value": 1000
+    },
+    {
+      "rank": 16,
+      "slug": "shanyue",
+      "value": 1000
+    },
+    {
+      "rank": 17,
+      "slug": "xingdaomeng",
+      "value": 1000
+    },
+    {
+      "rank": 18,
+      "slug": "guangsuyun",
+      "value": 900
+    },
+    {
+      "rank": 19,
+      "slug": "dalaoyun",
+      "value": 600
+    },
+    {
+      "rank": 20,
+      "slug": "lingmao",
+      "value": 300
+    }
+  ],
+  "stability": [],
+  "premium": [
+    {
+      "rank": 1,
+      "slug": "feimaoyun",
+      "value": 550,
+      "packages": [
+        "定制套餐"
+      ]
+    },
+    {
+      "rank": 2,
+      "slug": "langwang",
+      "value": 640,
+      "packages": [
+        "定制线路包"
+      ]
+    },
+    {
+      "rank": 3,
+      "slug": "lingdongyun",
+      "value": 680,
+      "packages": [
+        "至尊私人定制"
+      ]
+    },
+    {
+      "rank": 4,
+      "slug": "muguang",
+      "value": 680,
+      "packages": [
+        "独享私人定制节点"
+      ]
+    },
+    {
+      "rank": 5,
+      "slug": "yinxingren",
+      "value": 680,
+      "packages": [
+        "王者定制版（独享带宽）"
+      ]
+    },
+    {
+      "rank": 6,
+      "slug": "tiziyun",
+      "value": 680,
+      "packages": [
+        "云端独享·私人定制专线"
+      ]
+    },
+    {
+      "rank": 7,
+      "slug": "flyv",
+      "value": 680,
+      "packages": [
+        "原生 IP · 独享黄金专线"
+      ]
+    },
+    {
+      "rank": 8,
+      "slug": "quanqiuyun",
+      "value": 680,
+      "packages": [
+        "独享私人专线节点"
+      ]
+    },
+    {
+      "rank": 9,
+      "slug": "xingdaomeng",
+      "value": 680,
+      "packages": [
+        "定制套餐"
+      ]
+    },
+    {
+      "rank": 10,
+      "slug": "guangsuyun",
+      "value": 680,
+      "packages": [
+        "定制套餐（美国原生家宽 IP，全 IPLC 专线接入）"
+      ]
+    }
+  ]
+}

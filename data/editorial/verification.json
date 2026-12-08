@@ -1,0 +1,19 @@
+{
+  "$comment": "分字段核实状态。价格核实由站长确认；其余字段在取得可复核证据前保持待核实。修改时同步更新 confirmedAt 与资料更新记录。",
+  "prices": {
+    "status": "已核实",
+    "confirmedAt": "2026-12-08",
+    "by": "站长确认",
+    "scope": "全部收录品牌的套餐价格（月付、季付、半年付、年付、长周期与不限时流量包标价）",
+    "note": "价格核实不代表节点、线路、客户端、政策等其他资料已核实。"
+  },
+  "fields": {
+    "traffic": { "label": "流量与重置规则", "status": "待核实" },
+    "nodes": { "label": "节点数量与地区", "status": "待核实" },
+    "lines": { "label": "线路类型", "status": "待核实" },
+    "multiplier": { "label": "流量倍率", "status": "待核实" },
+    "clients": { "label": "客户端支持", "status": "待核实" },
+    "policy": { "label": "退款、设备与付款政策", "status": "待核实" },
+    "coupons": { "label": "优惠码", "status": "待核实" }
+  }
+}

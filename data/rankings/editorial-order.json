@@ -1,0 +1,28 @@
+{
+  "$comment": "编辑推荐榜指定展示顺序（编辑选择，与综合评分榜相互独立，不影响任何评分）。aliases 用于匹配资料中的不同写法；extra 为已收录但不在指定顺序内的品牌 slug 映射，按资料出现顺序排在指定品牌之后。",
+  "updatedAt": "2026-12-07",
+  "order": [
+    { "nameZh": "灵动云", "slug": "lingdongyun", "aliases": ["LingDongYun", "LingDong Cloud"] },
+    { "nameZh": "暮光加速", "slug": "muguang", "aliases": ["Twilight", "暮光网络"] },
+    { "nameZh": "微风网络", "slug": "weifeng", "aliases": ["Breezenet"] },
+    { "nameZh": "飞猫云", "slug": "feimaoyun", "aliases": ["FlyCat", "FlyCat Cloud"] },
+    { "nameZh": "大佬云", "slug": "dalaoyun", "aliases": ["DalaoYun"] },
+    { "nameZh": "FLYV", "slug": "flyv", "aliases": ["飞V", "FlyV"] },
+    { "nameZh": "浪网", "slug": "langwang", "aliases": ["WaveNet"] },
+    { "nameZh": "隐形人", "slug": "yinxingren", "aliases": ["Invisible Network"] },
+    { "nameZh": "梯子云", "slug": "tiziyun", "aliases": ["LadderCloud"] },
+    { "nameZh": "无忧", "slug": "wuyou", "aliases": ["无忧连接"] },
+    { "nameZh": "Firefly", "slug": "firefly", "aliases": [] },
+    { "nameZh": "全球云", "slug": "quanqiuyun", "aliases": [] },
+    { "nameZh": "唯兔云", "slug": "weituyun", "aliases": ["OnlyRabbit"] },
+    { "nameZh": "灵猫", "slug": "lingmao", "aliases": ["灵猫网络"] },
+    { "nameZh": "闪跃", "slug": "shanyue", "aliases": ["FlashLeap"] }
+  ],
+  "extra": [
+    { "nameZh": "跨界云", "slug": "kuajieyun", "aliases": ["跨界"] },
+    { "nameZh": "Sogo云", "slug": "sogoyun", "aliases": ["SOGO Cloud"] },
+    { "nameZh": "星岛梦", "slug": "xingdaomeng", "aliases": ["StarDream"] },
+    { "nameZh": "光速云", "slug": "guangsuyun", "aliases": ["LightSpeed"] },
+    { "nameZh": "U1S1（有一说一）", "slug": "u1s1", "aliases": ["U1S1", "有一说一"] }
+  ]
+}
